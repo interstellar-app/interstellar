@@ -66,6 +66,9 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         working-directory: android
 
+      - name: Flutter doctor
+        run: flutter doctor -v
+
       - name: Build Flutter app
         run: |
           flutter pub run build_runner build
