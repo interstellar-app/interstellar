@@ -40,7 +40,6 @@ jobs:
             runner: ubuntu-latest
     steps:
       - name: Install android dependencies
-        if: matrix.target_os == 'android'
         uses: actions/setup-java@v6
         with:
           java-version: '21'
@@ -56,7 +55,6 @@ jobs:
           flutter-version: ${{ needs.prepare-release.outputs.flutter_version }}
 
       - name: Configure android Keystore
-        if: matrix.target_os == 'android'
         run: |
           echo "$ANDROID_UPLOAD_KEY" | base64 --decode > upload-keystore.jks
           echo "storeFile=../upload-keystore.jks" >> key.properties
@@ -73,17 +71,18 @@ jobs:
           flutter pub run build_runner build
           flutter build -v ${{ matrix.build_target }} ${{ matrix.build_flags }}
 
-      - name: Create dist directory
-        run: mkdir dist
-
-      - name: Rename build for android
-        run: |
-          mv app-armeabi-v7a-release.apk $GITHUB_WORKSPACE/dist/interstellar-android-armeabi-v7a.apk
-          mv app-arm64-v8a-release.apk $GITHUB_WORKSPACE/dist/interstellar-android-arm64-v8a.apk
-          mv app-x86_64-release.apk $GITHUB_WORKSPACE/dist/interstellar-android-x86_64.apk
-        working-directory: ${{ matrix.build_path }}
-
-      - name: Upload all files in directory
+      - name: Upload interstellar-android-armeabi-v7a.apk
         uses: actions/upload-artifact@v7
         with:
-          path: dist/*
+          name: interstellar-android-armeabi-v7a.apk
+          path: ${{ matrix.build_path }}/app-armeabi-v7a-release.apk
+      - name: Upload interstellar-android-armeabi-v7a.apk
+        uses: actions/upload-artifact@v7
+        with:
+          name: interstellar-android-arm64-v8a.apk
+          path: ${{ matrix.build_path }}/app-arm64-v8a-release.apk
+      - name: Upload interstellar-android-x86_64.apk
+        uses: actions/upload-artifact@v7
+        with:
+          name: interstellar-android-x86_64.apk
+          path: ${{ matrix.build_path }}/app-x86_64-release.apk
