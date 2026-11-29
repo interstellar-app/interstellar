@@ -1,0 +1,89 @@
+name: Build Android R.B. Test
+
+on: pull_request
+
+jobs:
+  prepare-release:
+    name: Prepare release
+    runs-on: ubuntu-latest
+    outputs:
+      interstellar_version: ${{ steps.build_info.outputs.INTERSTELLAR_VERSION }}
+      flutter_version: ${{ steps.build_info.outputs.FLUTTER_VERSION }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Gather build info
+        id: build_info
+        run: |
+          echo "INTERSTELLAR_VERSION=$(yq -r '.version' ./pubspec.yaml | cut -d+ -f1)" >> "$GITHUB_OUTPUT"
+          echo "FLUTTER_VERSION=$(yq -r '.environment.flutter' ./pubspec.yaml)" >> "$GITHUB_OUTPUT"
+
+  create-build:
+    needs: prepare-release
+    environment: production
+    name: Create ${{ matrix.target }} build
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.runner_container }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [android]
+        include:
+          - target: android
+            target_os: android
+            build_target: apk
+            build_flags: --split-per-abi
+            build_path: build/app/outputs/flutter-apk
+            runner: ubuntu-latest
+    steps:
+      - name: Install android dependencies
+        if: matrix.target_os == 'android'
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: temurin
+
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ needs.prepare-release.outputs.flutter_version }}
+
+      - name: Configure android Keystore
+        if: matrix.target_os == 'android'
+        run: |
+          echo "$ANDROID_UPLOAD_KEY" | base64 --decode > upload-keystore.jks
+          echo "storeFile=../upload-keystore.jks" >> key.properties
+          echo "keyAlias=upload" >> key.properties
+          echo "storePassword=$ANDROID_KEYSTORE_PASSWORD" >> key.properties
+          echo "keyPassword=$ANDROID_KEYSTORE_PASSWORD" >> key.properties
+        env:
+          ANDROID_UPLOAD_KEY: ${{ secrets.ANDROID_UPLOAD_KEY }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        working-directory: android
+
+      - name: Build Flutter app
+        run: |
+          flutter pub run build_runner build
+          flutter build -v ${{ matrix.build_target }} ${{ matrix.build_flags }}
+
+      - name: Create dist directory
+        run: mkdir dist
+
+      - name: Rename build for android
+        run: |
+          mv app-armeabi-v7a-release.apk $GITHUB_WORKSPACE/dist/interstellar-android-armeabi-v7a.apk
+          mv app-arm64-v8a-release.apk $GITHUB_WORKSPACE/dist/interstellar-android-arm64-v8a.apk
+          mv app-x86_64-release.apk $GITHUB_WORKSPACE/dist/interstellar-android-x86_64.apk
+        working-directory: ${{ matrix.build_path }}
+
+      - name: Upload all files in directory
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/*
