@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:interstellar/src/api/client.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/utils/utils.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:oauth2/oauth2.dart';
 import 'package:provider/provider.dart';
 

@@ -1,6 +1,5 @@
 import 'package:drift/drift.dart' show Expression, Insertable, Value;
 import 'package:flex_color_scheme/flex_color_scheme.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:interstellar/src/api/comments.dart';
 import 'package:interstellar/src/api/feed_source.dart';
@@ -12,6 +11,7 @@ import 'package:interstellar/src/widgets/actions.dart'
     show ActionLocation, ActionLocationWithTabs, SwipeAction;
 import 'package:interstellar/src/widgets/content_item/content_item.dart';
 import 'package:interstellar/src/widgets/open_webpage.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'profile.freezed.dart';
 part 'profile.g.dart';

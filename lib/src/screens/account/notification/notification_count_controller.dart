@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:interstellar/src/api/api.dart';
 import 'package:interstellar/src/controller/controller.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NotificationCountController with ChangeNotifier {
   int _value = 0;

@@ -14,7 +14,7 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  flutter_markdown: ^0.7.7
+  flutter_markdown_plus: ^1.0.12
   http: ^1.6.0
   http_parser: ^4.1.2
   path: ^1.9.1
@@ -76,6 +76,7 @@ dependencies:
   unifiedpush_storage_interface: ^1.0.0
 
   material_ui: any
+  flutter_markdown: any
 dependency_overrides:
   flutter_web_auth_2_desktop_webview:
     git:

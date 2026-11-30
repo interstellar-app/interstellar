@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:interstellar/src/utils/utils.dart';
 import 'package:interstellar/src/widgets/text_editor.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<String?> reportContent(BuildContext context, String contentTypeName) =>
     showDialog<String>(

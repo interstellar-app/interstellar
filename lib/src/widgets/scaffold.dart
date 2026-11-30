@@ -1,6 +1,6 @@
 import 'package:expandable/expandable.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:interstellar/src/utils/breakpoints.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Wrapper of [Scaffold] which displays the drawer persistently based on screen
 /// size.

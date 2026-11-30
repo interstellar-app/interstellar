@@ -1,8 +1,7 @@
 import 'dart:convert';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_markdown/flutter_markdown.dart' as mdf;
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart' as mdf;
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/controller/feed.dart';
 import 'package:interstellar/src/controller/filter_list.dart';
@@ -13,6 +12,7 @@ import 'package:interstellar/src/utils/utils.dart';
 import 'package:interstellar/src/widgets/loading_button.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class ConfigShareMarkdownSyntax extends md.BlockSyntax {

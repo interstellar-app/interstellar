@@ -4,7 +4,6 @@ import 'dart:math';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:drift/drift.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
@@ -25,6 +24,7 @@ import 'package:interstellar/src/utils/http_client.dart';
 import 'package:interstellar/src/utils/utils.dart';
 import 'package:interstellar/src/widgets/markdown/markdown_mention.dart';
 import 'package:logger/logger.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:oauth2/oauth2.dart' as oauth2;
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';

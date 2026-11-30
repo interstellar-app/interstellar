@@ -1,17 +1,17 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_markdown/flutter_markdown.dart' as mdf;
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart' as mdf;
 import 'package:interstellar/src/api/feed_source.dart';
 import 'package:interstellar/src/controller/router.gr.dart';
 import 'package:interstellar/src/screens/feed/feed_agregator.dart';
 import 'package:markdown/markdown.dart' as md;
+import 'package:material_ui/material_ui.dart';
 
 class HashtagMarkdownSyntax extends md.InlineSyntax {
   new() : super(_tagPattern, startCharacter: '#'.codeUnitAt(0));
 
   /*
     This expression checks the following:
-    
+
     - Ensure there is no more than one # at the start.
     - Ensure there is not a word character preceding the match.
     - Match only word characters after the #.

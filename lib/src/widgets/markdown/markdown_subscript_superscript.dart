@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_markdown/flutter_markdown.dart' as mdf;
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart' as mdf;
 import 'package:markdown/markdown.dart' as md;
+import 'package:material_ui/material_ui.dart';
 
 class SubscriptMarkdownSyntax extends md.InlineSyntax {
   new() : super(r'~([^~\s]+)~', startCharacter: '~'.codeUnitAt(0));

@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:interstellar/src/controller/database/database.dart';
 import 'package:interstellar/src/utils/utils.dart';
 import 'package:interstellar/src/widgets/tags/tag_widget.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PostFlairsModal extends StatefulWidget {
   const new({
