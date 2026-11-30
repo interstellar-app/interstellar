@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:interstellar/src/controller/database/database.dart';
 
 class TagWidget extends StatelessWidget {

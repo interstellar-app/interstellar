@@ -31,14 +31,14 @@ dependencies:
   youtube_explode_dart: ^3.1.0
   freezed_annotation: ^3.1.0
   image_picker: ^1.2.1
-  dynamic_color: ^1.9.0
+  dynamic_color: ^2.1.0
   markdown: ^7.3.0
   expandable: ^5.0.1
   flutter_blurhash: ^0.9.1
   unifiedpush: ^6.2.0
   webpush_encryption: 1.0.1
   flutter_local_notifications: ^23.0.0
-  flex_color_scheme: ^8.4.0
+  flex_color_scheme: ^9.0.0
   share_plus: ^13.3.1
   path_provider: ^2.1.5
   window_manager: ^0.5.1
@@ -75,6 +75,7 @@ dependencies:
   unifiedpush_platform_interface: ^4.0.0
   unifiedpush_storage_interface: ^1.0.0
 
+  material_ui: any
 dependency_overrides:
   flutter_web_auth_2_desktop_webview:
     git:
