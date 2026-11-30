@@ -1,11 +1,11 @@
 import 'package:auto_route/annotations.dart';
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/models/user.dart';
 import 'package:interstellar/src/screens/explore/user_screen.dart';
 import 'package:interstellar/src/utils/utils.dart';
 import 'package:interstellar/src/widgets/error_page.dart';
 import 'package:interstellar/src/widgets/loading_template.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:oauth2/oauth2.dart';
 import 'package:provider/provider.dart';
 
