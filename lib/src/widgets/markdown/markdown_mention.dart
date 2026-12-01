@@ -167,7 +167,7 @@ class MentionWidgetState extends State<MentionWidget> {
 
       final user = userMentionCache[cacheKey];
 
-      if (user != null) {
+      if (user != null && mounted) {
         setState(() {
           _icon = user.avatar;
           _onClick = () => context.router.push(
@@ -195,7 +195,7 @@ class MentionWidgetState extends State<MentionWidget> {
 
       final community = communityMentionCache[cacheKey];
 
-      if (community != null) {
+      if (community != null && mounted) {
         setState(() {
           _icon = community.icon;
           _onClick = () => context.router.push(
