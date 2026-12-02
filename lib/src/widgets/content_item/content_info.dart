@@ -7,6 +7,8 @@ import 'package:interstellar/src/models/user.dart';
 import 'package:interstellar/src/utils/language.dart';
 import 'package:interstellar/src/utils/utils.dart';
 import 'package:interstellar/src/widgets/display_name.dart';
+import 'package:interstellar/src/widgets/menus/community_menu.dart';
+import 'package:interstellar/src/widgets/menus/user_menu.dart';
 import 'package:interstellar/src/widgets/tags/tag_widget.dart';
 import 'package:interstellar/src/widgets/user_status_icons.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -17,6 +19,7 @@ class ContentInfo extends StatelessWidget {
   const new({
     super.key,
     this.user,
+    this.updateUser,
     this.isOp = false,
     this.community,
     this.showCommunityFirst = false,
@@ -33,6 +36,7 @@ class ContentInfo extends StatelessWidget {
   });
 
   final DetailedUserModel? user;
+  final Future<void> Function(DetailedUserModel)? updateUser;
   final bool isOp;
   final CommunityModel? community;
   final bool showCommunityFirst;
@@ -150,6 +154,12 @@ class ContentInfo extends StatelessWidget {
                     onTap: () => context.router.push(
                       UserRoute(username: user!.name, userId: user!.id),
                     ),
+                    onLongPress: () => showUserMenu(
+                      context,
+                      user: user!,
+                      update: updateUser,
+                      navigateOption: true,
+                    ),
                   ),
                 ),
                 UserStatusIcons(cakeDay: user!.createdAt, isBot: user!.isBot),
@@ -183,6 +193,11 @@ class ContentInfo extends StatelessWidget {
                   communityName: community!.name,
                   communityId: community!.id,
                 ),
+              ),
+              onLongPress: () => showCommunityMenu(
+                context,
+                community: community,
+                navigateOption: true,
               ),
             ),
           );

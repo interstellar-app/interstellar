@@ -413,6 +413,7 @@ class _ContentItemState extends State<ContentItem> {
                   video ?? (image == null || isThumbnail ? null : image),
                 PostComponent.info => ContentInfo(
                   user: widget.user,
+                  updateUser: widget.updateUser,
                   isOp: widget.opUserId == widget.user?.id,
                   community: widget.community,
                   showCommunityFirst: widget.showCommunityFirst,
