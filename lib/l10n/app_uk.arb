@@ -71,7 +71,7 @@
             }
         }
     },
-    "messages": "Повідомлень",
+    "messages": "Повідомлення",
     "settings": "Налаштування",
     "settings_themeMode": "Тематичний режим",
     "settings_themeMode_system": "Система",
@@ -268,7 +268,7 @@
             }
         }
     },
-    "notifications": "Повідомлення",
+    "notifications": "Сповіщення",
     "notifications_registerPush": "Зареєструйтесь для отримання push-сповіщень",
     "notifications_unregisterPush": "Скасувати реєстрацію push-сповіщень",
     "notLoggedIn": "Не ввійшов у систему",
