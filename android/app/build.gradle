@@ -48,6 +48,7 @@ android {
         // Disable build-time-generated IDs to allow reproducible builds
         externalNativeBuild.cmake {
           cFlags "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--build-id=none"
+          arguments "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,--build-id=none"
         }
     }
 
