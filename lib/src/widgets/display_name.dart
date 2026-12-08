@@ -31,6 +31,7 @@ class DisplayName extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       onLongPress: onLongPress,
+      onSecondaryTap: onLongPress,
       borderRadius: BorderRadius.circular(15),
       child: Row(
         mainAxisSize: .min,
