@@ -5,7 +5,9 @@ import 'package:interstellar/src/controller/router.gr.dart';
 import 'package:interstellar/src/models/community.dart';
 import 'package:interstellar/src/models/image.dart';
 import 'package:interstellar/src/models/user.dart';
-import 'package:interstellar/src/widgets/avatar.dart';
+import 'package:interstellar/src/widgets/display_name.dart';
+import 'package:interstellar/src/widgets/menus/community_menu.dart';
+import 'package:interstellar/src/widgets/menus/user_menu.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -124,8 +126,10 @@ Map<String, DetailedCommunityModel?> communityMentionCache = {};
 
 class MentionWidgetState extends State<MentionWidget> {
   late String _displayName;
+  late String _modifier;
   ImageModel? _icon;
   void Function()? _onClick;
+  void Function()? _onLongPress;
 
   @override
   void initState() {
@@ -135,7 +139,7 @@ class MentionWidgetState extends State<MentionWidget> {
   }
 
   Future<void> _fetchData() async {
-    final modifier = widget.name[0];
+    _modifier = widget.name[0];
     final split = widget.name.substring(1).split('@');
     final name = split[0];
     final host = (split.length > 1) ? split[1] : widget.originInstance;
@@ -144,10 +148,10 @@ class MentionWidgetState extends State<MentionWidget> {
         : '$name@$host';
 
     setState(() {
-      _displayName = modifier + name;
+      _displayName = name;
     });
 
-    if (modifier == '@') {
+    if (_modifier == '@') {
       if (!userMentionCache.containsKey(cacheKey)) {
         try {
           userMentionCache[cacheKey] = await context
@@ -173,9 +177,11 @@ class MentionWidgetState extends State<MentionWidget> {
           _onClick = () => context.router.push(
             UserRoute(username: user.name, userId: user.id, initData: user),
           );
+          _onLongPress = () =>
+              showUserMenu(context, user: user, navigateOption: true);
         });
       }
-    } else if (modifier == '!') {
+    } else if (_modifier == '!') {
       if (!communityMentionCache.containsKey(cacheKey)) {
         try {
           communityMentionCache[cacheKey] = await context
@@ -205,6 +211,11 @@ class MentionWidgetState extends State<MentionWidget> {
               initData: community,
             ),
           );
+          _onLongPress = () => showCommunityMenu(
+            context,
+            detailedCommunity: community,
+            navigateOption: true,
+          );
         });
       }
     }
@@ -212,13 +223,12 @@ class MentionWidgetState extends State<MentionWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return InputChip(
-      label: Text(_displayName),
-      avatar: _icon != null ? Avatar(_icon) : null,
-      onPressed: _onClick,
-      visualDensity: const VisualDensity(
-        vertical: VisualDensity.minimumDensity,
-      ),
+    return DisplayName(
+      _displayName,
+      modifier: _modifier,
+      icon: _icon,
+      onTap: _onClick,
+      onLongPress: _onLongPress,
     );
   }
 }

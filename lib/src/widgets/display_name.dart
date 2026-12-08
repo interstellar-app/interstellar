@@ -9,6 +9,7 @@ class DisplayName extends StatelessWidget {
     this.name, {
     super.key,
     this.displayName,
+    this.modifier,
     this.icon,
     this.onTap,
     this.onLongPress,
@@ -16,6 +17,7 @@ class DisplayName extends StatelessWidget {
 
   final String name;
   final String? displayName;
+  final String? modifier;
   final ImageModel? icon;
   final void Function()? onTap;
   final void Function()? onLongPress;
@@ -23,7 +25,7 @@ class DisplayName extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nameTuple = name.split('@');
-    final localName = displayName ?? nameTuple.first;
+    final localName = '${modifier ?? ''}${displayName ?? nameTuple.first}';
     final hostName = nameTuple.length > 1 ? nameTuple[1] : null;
 
     return InkWell(
