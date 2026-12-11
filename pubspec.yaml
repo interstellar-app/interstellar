@@ -83,6 +83,11 @@ dependency_overrides:
       url: https://github.com/ThexXTURBOXx/flutter_web_auth_2
       ref: 6.1.0
       path: flutter_web_auth_2_desktop_webview_stub
+  # Needed for 16kb page, latest webcrypto still doesn't support 16kb page, even with https://github.com/google/webcrypto.dart/pull/238 merged.
+  webcrypto:
+    git:
+      url: https://github.com/matehat/webcrypto.dart.git
+      ref: dbb909449cee4b62f352a41038243a1c10690323
 
 flutter:
   uses-material-design: true

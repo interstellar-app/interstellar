@@ -1,8 +1,7 @@
-# Todo: Add support for Android development and builds
 {
 description = "Flutter development environment for Interstellar";
 inputs = {
-  nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
   flake-utils.url = "github:numtide/flake-utils";
 };
 outputs = { self, nixpkgs, flake-utils }:
@@ -11,11 +10,19 @@ outputs = { self, nixpkgs, flake-utils }:
       pkgs = import nixpkgs {
         inherit system;
         config = {
-          # android_sdk.accept_license = true;
-          # allowUnfree = true;
+          android_sdk.accept_license = true;
+          allowUnfree = true;
         };
       };
-      # androidSdk = pkgs.androidenv.androidPkgs.androidsdk;
+      androidComposition = pkgs.androidenv.composeAndroidPackages {
+        buildToolsVersions = [ "36.0.0" ];
+        platformVersions = [ "37" "36" "35" ];
+        abiVersions = [ "armeabi-v7a" "arm64-v8a" ];
+        includeNDK = true;
+        ndkVersions = [ "28.2.13676358" ];
+        cmakeVersions = [ "3.22.1" ];
+      };
+      androidSdk = androidComposition.androidsdk;
     in
     {
       devShell =
@@ -23,15 +30,15 @@ outputs = { self, nixpkgs, flake-utils }:
           nativeBuildInputs = with pkgs; [
             pkg-config
           ];
-          # ANDROID_SDK_ROOT = "${androidSdk}/libexec/android-sdk";
+          ANDROID_SDK_ROOT = "${androidSdk}/libexec/android-sdk";
           buildInputs = [
             flutter350
             mpv-unwrapped
             alsa-lib
             libglvnd
             wayland
-            # androidSdk
-            # jdk25
+            androidSdk
+            jdk17
           ];
         };
     });
