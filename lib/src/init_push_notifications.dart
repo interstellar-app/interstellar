@@ -14,7 +14,11 @@ import 'package:unifiedpush/unifiedpush.dart';
 import 'package:unifiedpush_platform_interface/unifiedpush_platform_interface.dart';
 import 'package:webpush_encryption/webpush_encryption.dart';
 
-Future<void> initPushNotifications(AppController ac, bool isBackground) async {
+Future<void> initPushNotifications(
+  AppController ac, {
+  required bool isBackground,
+  required bool shouldWriteService,
+}) async {
   final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
 
   await flutterLocalNotificationsPlugin.initialize(
@@ -92,6 +96,7 @@ Future<void> initPushNotifications(AppController ac, bool isBackground) async {
             dbusName: 'one.jwr.interstellar',
             storage: UnifiedPushStorageInterstellar(),
             background: isBackground,
+            shouldWriteService: shouldWriteService,
           )
         : null,
   );

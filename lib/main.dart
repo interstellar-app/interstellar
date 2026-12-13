@@ -57,8 +57,13 @@ void main(List<String> args) async {
 
   if (PlatformIs.android || PlatformIs.linux) {
     final isBackground = args.contains('--unifiedpush-bg');
+    final shouldWriteService = !args.contains('--unifiedpush-no-write-service');
 
-    await initPushNotifications(ac, isBackground);
+    await initPushNotifications(
+      ac,
+      isBackground: isBackground,
+      shouldWriteService: shouldWriteService,
+    );
 
     if (isBackground) return;
   }
