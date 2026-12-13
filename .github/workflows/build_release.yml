@@ -100,6 +100,13 @@ jobs:
           channel: ${{ matrix.target == 'linux-aarch64' && 'master' || 'stable' }}
           flutter-version: ${{ needs.prepare-release.outputs.flutter_version }}
 
+      # Remove pre-installed NDKs so Flutter native hooks cannot pick the wrong one.
+      # This is needed for reproducible builds: https://github.com/interstellar-app/interstellar/issues/437.
+      # May be able to remove this block once https://github.com/flutter/flutter/issues/197366 is released.
+      - name: Remove pre-installed Android NDKs
+        if: matrix.target_os == 'android'
+        run: rm -r /usr/local/lib/android/sdk/ndk
+
       # Needed to fix "detected dubious ownership in repository" error caused by Linux containerization
       - name: git-config add safe directory
         if: matrix.target_os == 'linux'

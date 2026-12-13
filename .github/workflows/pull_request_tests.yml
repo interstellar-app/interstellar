@@ -44,6 +44,12 @@ jobs:
         with:
           flutter-version-file: pubspec.yaml
 
+      # Remove pre-installed NDKs so Flutter native hooks cannot pick the wrong one.
+      # This is needed for reproducible builds: https://github.com/interstellar-app/interstellar/issues/437.
+      # May be able to remove this block once https://github.com/flutter/flutter/issues/197366 is released.
+      - name: Remove pre-installed Android NDKs
+        run: rm -r /usr/local/lib/android/sdk/ndk
+
       - name: Build Flutter app
         run: |
           dart run build_runner build
