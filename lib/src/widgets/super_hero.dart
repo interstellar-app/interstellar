@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Is workaround for having nested hero animations which is disallowed by
 // default in flutter but works anyway.

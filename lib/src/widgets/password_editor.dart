@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/utils/utils.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PasswordEditor extends StatefulWidget {
   const new(this.controller, {this.onChanged, this.maxLength, super.key});
