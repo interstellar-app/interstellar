@@ -59,7 +59,7 @@ jobs:
       # May be able to remove this block once https://github.com/flutter/flutter/issues/197366 is released.
       - name: Remove pre-installed Android NDKs
         if: matrix.target_os == 'android'
-        run: rm -rf "$ANDROID_HOME/ndk"
+        run: rm -r "${{ env.ANDROID_HOME }}/ndk"
 
       - name: Configure android Keystore
         run: |
