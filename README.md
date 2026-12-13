@@ -40,7 +40,7 @@ Interstellar uses [Flutter](https://flutter.dev) as its framework, so make sure 
 
 ### Development With Nix
 
-If you have the [Nix Package Manager](https://nixos.org) installed (and Flakes enabled), you may use the premade development environment. Simply run `nix develop`, and you will be dropped into a dev shell with all the system dependencies ready to go.
+If you have the [Nix Package Manager](https://nixos.org) installed (and Flakes enabled), you may use the premade development environment. Simply run `nix develop`, and you will be dropped into a dev shell with all the system dependencies ready to go. If you are developing for Android (instead of Linux), run `nix develop .#android`.
 
 ### Generating App Icon
 
