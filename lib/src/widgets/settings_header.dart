@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SettingsHeader extends StatelessWidget {
   const new(this.text, {super.key});

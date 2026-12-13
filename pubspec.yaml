@@ -14,7 +14,7 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  flutter_markdown: ^0.7.7
+  flutter_markdown_plus: ^1.0.12
   http: ^1.6.0
   http_parser: ^4.1.2
   path: ^1.9.1
@@ -31,14 +31,14 @@ dependencies:
   youtube_explode_dart: ^3.1.0
   freezed_annotation: ^3.1.0
   image_picker: ^1.2.1
-  dynamic_color: ^1.9.0
+  dynamic_color: ^2.1.0
   markdown: ^7.3.0
   expandable: ^5.0.1
   flutter_blurhash: ^0.9.1
   unifiedpush: ^6.2.0
   webpush_encryption: 1.0.1
   flutter_local_notifications: ^23.0.0
-  flex_color_scheme: ^8.4.0
+  flex_color_scheme: ^9.0.0
   share_plus: ^13.3.1
   path_provider: ^2.1.5
   window_manager: ^0.5.1
@@ -68,13 +68,15 @@ dependencies:
   drift_dev: ^2.31.0
   build: ^4.0.4
   very_good_analysis: ^11.0.0
-  auto_route_generator: ^10.5.0
-  auto_route: ^11.1.0
+  auto_route_generator: ^10.6.0
+  auto_route: ^11.2.0
   flutter_web_auth_2: ^6.1.0
   web: ^1.1.1
   unifiedpush_platform_interface: ^4.0.0
   unifiedpush_storage_interface: ^1.0.0
 
+  material_ui: any
+  flutter_markdown: any
 dependency_overrides:
   flutter_web_auth_2_desktop_webview:
     git:

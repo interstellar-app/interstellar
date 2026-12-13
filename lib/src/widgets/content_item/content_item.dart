@@ -1,7 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:collection/collection.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
-import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/controller/database/database.dart';
@@ -35,6 +34,7 @@ import 'package:interstellar/src/widgets/tags/tag_widget.dart';
 import 'package:interstellar/src/widgets/video.dart';
 import 'package:interstellar/src/widgets/wrapper.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:simplytranslate/simplytranslate.dart';
 
@@ -413,6 +413,7 @@ class _ContentItemState extends State<ContentItem> {
                   video ?? (image == null || isThumbnail ? null : image),
                 PostComponent.info => ContentInfo(
                   user: widget.user,
+                  updateUser: widget.updateUser,
                   isOp: widget.opUserId == widget.user?.id,
                   community: widget.community,
                   showCommunityFirst: widget.showCommunityFirst,

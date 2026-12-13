@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_markdown/flutter_markdown.dart' as mdf;
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart' as mdf;
 import 'package:interstellar/src/widgets/video.dart';
 import 'package:markdown/markdown.dart' as md;
+import 'package:material_ui/material_ui.dart';
 
 class VideoMarkdownSyntax extends md.InlineSyntax {
   new()

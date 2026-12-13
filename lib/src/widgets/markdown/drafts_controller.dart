@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/controller/database/database.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DraftAutoController {
   const new({required this.read, required this.save, required this.discard});
