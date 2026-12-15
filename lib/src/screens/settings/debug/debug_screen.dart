@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:extended_image/extended_image.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/controller/database/database.dart';
@@ -130,7 +131,7 @@ class DebugSettingsScreen extends StatelessWidget {
                       if (!context.mounted) return;
                       context.router.pop();
                     },
-                    child: Text(l(context).remove),
+                    child: Text(l(context).clear),
                   ),
                 ],
               ),
@@ -158,7 +159,7 @@ class DebugSettingsScreen extends StatelessWidget {
                       if (!context.mounted) return;
                       context.router.pop();
                     },
-                    child: Text(l(context).remove),
+                    child: Text(l(context).clear),
                   ),
                 ],
               ),
@@ -186,7 +187,7 @@ class DebugSettingsScreen extends StatelessWidget {
                       if (!context.mounted) return;
                       context.router.pop();
                     },
-                    child: Text(l(context).remove),
+                    child: Text(l(context).clear),
                   ),
                 ],
               ),
@@ -211,7 +212,7 @@ class DebugSettingsScreen extends StatelessWidget {
                       if (!context.mounted) return;
                       context.router.pop();
                     },
-                    child: Text(l(context).remove),
+                    child: Text(l(context).clear),
                   ),
                 ],
               ),
@@ -236,7 +237,7 @@ class DebugSettingsScreen extends StatelessWidget {
                       if (!context.mounted) return;
                       context.router.pop();
                     },
-                    child: Text(l(context).remove),
+                    child: Text(l(context).clear),
                   ),
                 ],
               ),
@@ -262,7 +263,7 @@ class DebugSettingsScreen extends StatelessWidget {
                       if (!context.mounted) return;
                       context.router.pop();
                     },
-                    child: Text(l(context).remove),
+                    child: Text(l(context).clear),
                   ),
                 ],
               ),
@@ -287,7 +288,32 @@ class DebugSettingsScreen extends StatelessWidget {
                       if (!context.mounted) return;
                       context.router.pop();
                     },
-                    child: Text(l(context).remove),
+                    child: Text(l(context).clear),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Symbols.storage_rounded),
+            title: Text(l(context).settings_debug_clearImageCache),
+            onTap: () => showDialog<void>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: Text(l(context).settings_debug_clearImageCache),
+                actions: [
+                  OutlinedButton(
+                    onPressed: () => context.router.pop(),
+                    child: Text(l(context).cancel),
+                  ),
+                  FilledButton(
+                    onPressed: () async {
+                      await clearDiskCachedImages();
+                      ac.logger.i('Cleared cached images');
+                      if (!context.mounted) return;
+                      context.router.pop();
+                    },
+                    child: Text(l(context).clear),
                   ),
                 ],
               ),
