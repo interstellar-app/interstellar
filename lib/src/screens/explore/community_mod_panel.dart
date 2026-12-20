@@ -218,7 +218,8 @@ class _MagazineModPanelReportsState extends State<CommunityModPanelReports> {
           communityId: widget.data.id,
           report: item,
           updateItem: (newItem) {
-            if (newItem == null) {
+            if (newItem == null ||
+                (_status != ReportStatus.any && newItem.status != _status)) {
               _pagingController.removeItem(item);
             } else {
               _pagingController.updateItem(item, newItem);
