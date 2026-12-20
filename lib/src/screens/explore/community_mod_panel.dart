@@ -422,7 +422,7 @@ class _CommunityModReportState extends State<CommunityModReport> {
                             .acceptReport(
                               widget.communityId,
                               widget.report.id,
-                              widget.report.subjectPost!.id,
+                              widget.report.subjectPost?.id,
                             );
                         widget.updateItem(report);
                       },
@@ -441,7 +441,7 @@ class _CommunityModReportState extends State<CommunityModReport> {
                             .rejectReport(
                               widget.communityId,
                               widget.report.id,
-                              widget.report.subjectPost!.id,
+                              widget.report.subjectPost?.id,
                             );
                         widget.updateItem(report);
                       },
