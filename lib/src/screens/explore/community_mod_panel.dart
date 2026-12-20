@@ -253,44 +253,44 @@ class CommunityModReport extends StatefulWidget {
 }
 
 class _CommunityModReportState extends State<CommunityModReport> {
-  bool _deleted = false;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _deleted =
-        widget.report.subjectPost?.visibility == PostVisibility.trashed ||
-        widget.report.subjectPost?.visibility == PostVisibility.soft_deleted;
-  }
-
   void _modMenu(BuildContext context) {
-    final ac = context.read<AppController>();
+    final moderation = context.read<AppController>().api.moderation;
+    final reportId = widget.report.id;
+
+    Future<void> updatePost(
+      Future<PostModel> Function(PostModel) action,
+    ) async {
+      if (!mounted || widget.report.id != reportId) return;
+      final post = widget.report.subjectPost;
+      if (post == null) return;
+
+      final updated = await action(post);
+      if (!mounted || widget.report.id != reportId) return;
+      widget.updateItem(widget.report.copyWith(subjectPost: updated));
+    }
+
     ContextMenu(
       items: [
         ContextMenuItem(
           title: l(context).pin,
-          onTap: () async => ac.api.moderation.postPin(
-            widget.report.subjectPost!.type,
-            widget.report.subjectPost!.id,
-            !widget.report.subjectPost!.isPinned,
+          onTap: () => updatePost(
+            (post) => moderation.postPin(post.type, post.id, !post.isPinned),
           ),
         ),
         ContextMenuItem(
           title: l(context).notSafeForWork_mark,
-          onTap: () async => ac.api.moderation.postMarkNSFW(
-            widget.report.subjectPost!.type,
-            widget.report.subjectPost!.id,
-            !widget.report.subjectPost!.isNSFW,
+          onTap: () => updatePost(
+            (post) => moderation.postMarkNSFW(post.type, post.id, !post.isNSFW),
           ),
         ),
         ContextMenuItem(
           title: l(context).delete,
-          onTap: () async => ac.api.moderation.postDelete(
-            widget.report.subjectPost!.type,
-            widget.report.subjectPost!.id,
-            !_deleted,
-          ),
+          onTap: () => updatePost((post) {
+            final deleted =
+                post.visibility == PostVisibility.trashed ||
+                post.visibility == PostVisibility.soft_deleted;
+            return moderation.postDelete(post.type, post.id, !deleted);
+          }),
         ),
         ContextMenuItem(
           title: l(context).banUser,
@@ -302,10 +302,8 @@ class _CommunityModReportState extends State<CommunityModReport> {
         ),
         ContextMenuItem(
           title: l(context).lock,
-          onTap: () async => ac.api.moderation.postLock(
-            widget.report.subjectPost!.type,
-            widget.report.subjectPost!.id,
-            !widget.report.subjectPost!.isLocked,
+          onTap: () => updatePost(
+            (post) => moderation.postLock(post.type, post.id, !post.isLocked),
           ),
         ),
       ],
