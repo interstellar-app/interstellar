@@ -311,7 +311,7 @@ class _CommunityOwnerPanelModeratorsState
               IconButton(
                 icon: const Icon(Symbols.delete_outline_rounded),
                 onPressed: () async {
-                  final result = await showDialog<DetailedCommunityModel>(
+                  final result = await showDialog<List<UserModel>>(
                     context: context,
                     builder: (context) => AlertDialog(
                       title: const Text('Remove moderator'),
@@ -349,7 +349,9 @@ class _CommunityOwnerPanelModeratorsState
                     ),
                   );
 
-                  if (result != null) widget.onUpdate(result);
+                  if (result != null) {
+                    widget.onUpdate(widget.data.copyWith(moderators: result));
+                  }
                 },
               ),
             ],
