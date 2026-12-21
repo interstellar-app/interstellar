@@ -17,6 +17,7 @@ const oauthScopes = [
   'user',
   'moderate',
   'bookmark_list',
+  'admin',
 ];
 
 Future<String> registerOauthApp(String instanceHost) async {

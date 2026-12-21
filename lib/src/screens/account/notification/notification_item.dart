@@ -87,88 +87,90 @@ class _NotificationItemState extends State<NotificationItem> {
       ServerSoftware.piefed => (widget.item.subject['notif_body']) as String,
     };
 
-    final onTap = switch (software) {
-      ServerSoftware.mbin =>
-        widget.item.subject.containsKey('threadId')
-            ? () => context.router.push(
+    final onTap = widget.item.type == NotificationType.newSignup
+        ? () => context.router.push(const RegistrationRequestsRoute())
+        : switch (software) {
+            ServerSoftware.mbin =>
+              widget.item.subject.containsKey('threadId')
+                  ? () => context.router.push(
+                      MessageThreadRoute(
+                        threadId: widget.item.subject['threadId'] as int,
+                      ),
+                    )
+                  : widget.item.subject.containsKey('commentId')
+                  ? () => context.router.push(
+                      PostCommentRoute(
+                        postType: widget.item.subject.containsKey('postId')
+                            ? PostType.microblog
+                            : PostType.thread,
+                        commentId: widget.item.subject['commentId'] as int,
+                      ),
+                    )
+                  : widget.item.subject.containsKey('entryId')
+                  ? () => pushPostPage(
+                      context,
+                      postId: widget.item.subject['entryId'] as int,
+                      postType: PostType.thread,
+                    )
+                  : widget.item.subject.containsKey('postId')
+                  ? () => pushPostPage(
+                      context,
+                      postId: widget.item.subject['postId'] as int,
+                      postType: PostType.microblog,
+                    )
+                  : null,
+            ServerSoftware.lemmy => switch (widget.item.type!) {
+              NotificationType.message => () => context.router.push(
                 MessageThreadRoute(
-                  threadId: widget.item.subject['threadId'] as int,
+                  threadId: widget.item.subject['creator']['id'] as int,
                 ),
-              )
-            : widget.item.subject.containsKey('commentId')
-            ? () => context.router.push(
+              ),
+              NotificationType.mention => () => context.router.push(
                 PostCommentRoute(
-                  postType: widget.item.subject.containsKey('postId')
-                      ? PostType.microblog
-                      : PostType.thread,
-                  commentId: widget.item.subject['commentId'] as int,
+                  postType: PostType.thread,
+                  commentId: widget.item.subject['comment']['id'] as int,
                 ),
-              )
-            : widget.item.subject.containsKey('entryId')
-            ? () => pushPostPage(
+              ),
+              NotificationType.reply => () => context.router.push(
+                PostCommentRoute(
+                  postType: PostType.thread,
+                  commentId: widget.item.subject['comment']['id'] as int,
+                ),
+              ),
+              _ => throw Exception('invalid notification type for lemmy'),
+            },
+            ServerSoftware.piefed => switch (widget.item.type!) {
+              NotificationType.entryCreated => () => pushPostPage(
                 context,
-                postId: widget.item.subject['entryId'] as int,
+                postId: widget.item.subject['post_id'] as int,
                 postType: PostType.thread,
-              )
-            : widget.item.subject.containsKey('postId')
-            ? () => pushPostPage(
+              ),
+              NotificationType.entryCommentCreated => () => context.router.push(
+                PostCommentRoute(
+                  postType: PostType.thread,
+                  commentId: widget.item.subject['comment_id'] as int,
+                ),
+              ),
+              NotificationType.entryCommentReply => () => context.router.push(
+                PostCommentRoute(
+                  postType: PostType.thread,
+                  commentId: widget.item.subject['comment_id'] as int,
+                ),
+              ),
+              NotificationType.postMention => () => pushPostPage(
                 context,
-                postId: widget.item.subject['postId'] as int,
-                postType: PostType.microblog,
-              )
-            : null,
-      ServerSoftware.lemmy => switch (widget.item.type!) {
-        NotificationType.message => () => context.router.push(
-          MessageThreadRoute(
-            threadId: widget.item.subject['creator']['id'] as int,
-          ),
-        ),
-        NotificationType.mention => () => context.router.push(
-          PostCommentRoute(
-            postType: PostType.thread,
-            commentId: widget.item.subject['comment']['id'] as int,
-          ),
-        ),
-        NotificationType.reply => () => context.router.push(
-          PostCommentRoute(
-            postType: PostType.thread,
-            commentId: widget.item.subject['comment']['id'] as int,
-          ),
-        ),
-        _ => throw Exception('invalid notification type for lemmy'),
-      },
-      ServerSoftware.piefed => switch (widget.item.type!) {
-        NotificationType.entryCreated => () => pushPostPage(
-          context,
-          postId: widget.item.subject['post_id'] as int,
-          postType: PostType.thread,
-        ),
-        NotificationType.entryCommentCreated => () => context.router.push(
-          PostCommentRoute(
-            postType: PostType.thread,
-            commentId: widget.item.subject['comment_id'] as int,
-          ),
-        ),
-        NotificationType.entryCommentReply => () => context.router.push(
-          PostCommentRoute(
-            postType: PostType.thread,
-            commentId: widget.item.subject['comment_id'] as int,
-          ),
-        ),
-        NotificationType.postMention => () => pushPostPage(
-          context,
-          postId: widget.item.subject['post_id'] as int,
-          postType: PostType.thread,
-        ),
-        NotificationType.commentMention => () => context.router.push(
-          PostCommentRoute(
-            postType: PostType.thread,
-            commentId: widget.item.subject['comment_id'] as int,
-          ),
-        ),
-        _ => throw Exception('invalid notification type for piefed'),
-      },
-    };
+                postId: widget.item.subject['post_id'] as int,
+                postType: PostType.thread,
+              ),
+              NotificationType.commentMention => () => context.router.push(
+                PostCommentRoute(
+                  postType: PostType.thread,
+                  commentId: widget.item.subject['comment_id'] as int,
+                ),
+              ),
+              _ => throw Exception('invalid notification type for piefed'),
+            },
+          };
 
     return Card.outlined(
       clipBehavior: Clip.antiAlias,

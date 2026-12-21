@@ -1,3 +1,4 @@
+import 'package:interstellar/src/api/admin.dart';
 import 'package:interstellar/src/api/bookmark.dart';
 import 'package:interstellar/src/api/client.dart';
 import 'package:interstellar/src/api/comments.dart';
@@ -19,7 +20,8 @@ import 'package:interstellar/src/utils/utils.dart';
 
 class API {
   new(this.client)
-    : comments = APIComments(client),
+    : admin = APIAdmin(client),
+      comments = APIComments(client),
       domains = MbinAPIDomains(client),
       threads = APIThreads(client),
       community = APICommunity(client),
@@ -36,6 +38,7 @@ class API {
 
   final ServerClient client;
 
+  final APIAdmin admin;
   final APIComments comments;
   final MbinAPIDomains domains;
   final APIThreads threads;

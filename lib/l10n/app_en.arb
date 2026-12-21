@@ -900,5 +900,8 @@
             "type": "String"
         }
     }
-  }
+  },
+  "registrationRequests": "Registration requests",
+  "approveRegistration": "Approve registration",
+  "denyRegistration": "Deny registration"
 }
