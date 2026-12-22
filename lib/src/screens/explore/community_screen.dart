@@ -1,5 +1,4 @@
 import 'package:auto_route/annotations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:interstellar/src/api/feed_source.dart';
 import 'package:interstellar/src/api/notifications.dart';
@@ -18,11 +17,12 @@ import 'package:interstellar/src/widgets/star_button.dart';
 import 'package:interstellar/src/widgets/subscription_button.dart';
 import 'package:interstellar/src/widgets/tags/tag_widget.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 @RoutePage()
 class CommunityScreen extends StatefulWidget {
-  const CommunityScreen({
+  const new({
     @PathParam('communityName') required this.communityName,
     this.communityId,
     super.key,
@@ -82,7 +82,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       feed: FeedAggregator.fromSingleSource(
         name: _data?.name ?? '',
         source: FeedSource.community,
-        sourceId: _data?.id,
+        sourceId: _data?.id.toString(),
       ),
       createPostCommunity: _data,
       details: _data == null
@@ -196,9 +196,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
                                   children: [
                                     Text(
                                       _data!.title,
-                                      style: Theme.of(
-                                        context,
-                                      ).textTheme.titleLarge,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleLarge,
                                     ),
                                     if (_data!.isPostingRestrictedToMods)
                                       const PostingRestrictedIndicator(),
@@ -261,7 +261,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
 }
 
 class PostingRestrictedIndicator extends StatelessWidget {
-  const PostingRestrictedIndicator({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

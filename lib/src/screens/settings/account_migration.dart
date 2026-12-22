@@ -1,15 +1,15 @@
 import 'package:auto_route/annotations.dart';
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/controller/server.dart';
 import 'package:interstellar/src/screens/explore/explore_screen.dart';
 import 'package:interstellar/src/screens/settings/account_selection.dart';
 import 'package:interstellar/src/utils/utils.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 @RoutePage()
 class AccountMigrationScreen extends StatefulWidget {
-  const AccountMigrationScreen({super.key});
+  const new({super.key});
 
   @override
   State<AccountMigrationScreen> createState() => _AccountMigrationScreenState();
@@ -270,9 +270,8 @@ class _AccountMigrationScreenState extends State<AccountMigrationScreen> {
                       ),
                       ListTile(
                         title: Text(
-                          l(
-                            context,
-                          ).settings_accountMigration_step1_destination,
+                          l(context)
+                              .settings_accountMigration_step1_destination,
                         ),
                         subtitle: _destinationAccount == null
                             ? null

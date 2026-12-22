@@ -1,17 +1,19 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_markdown/flutter_markdown.dart' as mdf;
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart' as mdf;
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/controller/router.gr.dart';
 import 'package:interstellar/src/models/community.dart';
 import 'package:interstellar/src/models/image.dart';
 import 'package:interstellar/src/models/user.dart';
-import 'package:interstellar/src/widgets/avatar.dart';
+import 'package:interstellar/src/widgets/display_name.dart';
+import 'package:interstellar/src/widgets/menus/community_menu.dart';
+import 'package:interstellar/src/widgets/menus/user_menu.dart';
 import 'package:markdown/markdown.dart' as md;
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class MentionMarkdownSyntax extends md.InlineSyntax {
-  MentionMarkdownSyntax() : super(_mentionPattern);
+  new() : super(_mentionPattern);
 
   /*
     Should match the following patterns:
@@ -36,9 +38,12 @@ class MentionMarkdownSyntax extends md.InlineSyntax {
     /u/jwr1
     @jwr1@kbin.earth
     @jwr1
+
+    There cannot be an additional ! symbol, an additional @ symbol, or a word
+    character preceding the match.
   */
   static const String _mentionPattern =
-      r'(?:(?:(?:https?:\/\/)?([a-zA-Z0-9][a-zA-Z0-9.-]*\.[a-zA-Z]{2,}))?\/([umc])\/@?|(@|!))([a-zA-Z0-9_]+)(?:@([a-zA-Z0-9][a-zA-Z0-9.-]*\.[a-zA-Z]{2,}))?';
+      r'(?<![!/@\w])(?:(?:(?:https?:\/\/)?([a-zA-Z0-9][a-zA-Z0-9.-]*\.[a-zA-Z]{2,}))?\/([umc])\/@?|(@|!))([a-zA-Z0-9_]+)(?:@([a-zA-Z0-9][a-zA-Z0-9.-]*\.[a-zA-Z]{2,}))?\b(?![/@])';
 
   /*
     Should match the following patterns:
@@ -50,8 +55,6 @@ class MentionMarkdownSyntax extends md.InlineSyntax {
       r'\[.*?\]\(\s*' + _mentionPattern + r'(?:\s*".*?")?\s*\)';
   static final _mdLinkPatternRegExp = RegExp(_mdLinkPattern, multiLine: true);
 
-  static final _borderRegExp = RegExp(r'[^a-z0-9@/\\]', caseSensitive: false);
-
   @override
   bool tryMatch(md.InlineParser parser, [int? startMatchPos]) {
     startMatchPos ??= parser.pos;
@@ -59,23 +62,9 @@ class MentionMarkdownSyntax extends md.InlineSyntax {
     final isMarkdownLink =
         String.fromCharCode(parser.charAt(parser.pos)) == '[';
 
-    if (parser.pos > 0 && !isMarkdownLink) {
-      final precededBy = String.fromCharCode(parser.charAt(parser.pos - 1));
-      if (_borderRegExp.matchAsPrefix(precededBy) == null) {
-        return false;
-      }
-    }
-
     final match = (isMarkdownLink ? _mdLinkPatternRegExp : pattern)
         .matchAsPrefix(parser.source, startMatchPos);
     if (match == null) return false;
-
-    if (parser.source.length > match.end && !isMarkdownLink) {
-      final followedBy = String.fromCharCode(parser.charAt(match.end));
-      if (_borderRegExp.matchAsPrefix(followedBy) == null) {
-        return false;
-      }
-    }
 
     // Write any existing plain text up to this point.
     parser.writeText();
@@ -103,7 +92,7 @@ class MentionMarkdownSyntax extends md.InlineSyntax {
 }
 
 class MentionMarkdownBuilder extends mdf.MarkdownElementBuilder {
-  MentionMarkdownBuilder({required this.originInstance});
+  new({required this.originInstance});
 
   final String originInstance;
 
@@ -123,7 +112,7 @@ class MentionMarkdownBuilder extends mdf.MarkdownElementBuilder {
 }
 
 class MentionWidget extends StatefulWidget {
-  const MentionWidget(this.name, this.originInstance, {super.key});
+  const new(this.name, this.originInstance, {super.key});
 
   final String name;
   final String originInstance;
@@ -132,13 +121,15 @@ class MentionWidget extends StatefulWidget {
   State<MentionWidget> createState() => MentionWidgetState();
 }
 
-Map<String, DetailedUserModel> userMentionCache = {};
-Map<String, DetailedCommunityModel> communityMentionCache = {};
+Map<String, DetailedUserModel?> userMentionCache = {};
+Map<String, DetailedCommunityModel?> communityMentionCache = {};
 
 class MentionWidgetState extends State<MentionWidget> {
   late String _displayName;
+  late String _modifier;
   ImageModel? _icon;
   void Function()? _onClick;
+  void Function()? _onLongPress;
 
   @override
   void initState() {
@@ -148,7 +139,7 @@ class MentionWidgetState extends State<MentionWidget> {
   }
 
   Future<void> _fetchData() async {
-    final modifier = widget.name[0];
+    _modifier = widget.name[0];
     final split = widget.name.substring(1).split('@');
     final name = split[0];
     final host = (split.length > 1) ? split[1] : widget.originInstance;
@@ -157,12 +148,12 @@ class MentionWidgetState extends State<MentionWidget> {
         : '$name@$host';
 
     setState(() {
-      _displayName = modifier + name;
+      _displayName = name;
     });
 
-    try {
-      if (modifier == '@') {
-        if (!userMentionCache.containsKey(cacheKey)) {
+    if (_modifier == '@') {
+      if (!userMentionCache.containsKey(cacheKey)) {
+        try {
           userMentionCache[cacheKey] = await context
               .read<AppController>()
               .api
@@ -172,17 +163,27 @@ class MentionWidgetState extends State<MentionWidget> {
                     ? name
                     : '$name@$host',
               );
+        } catch (_) {
+          // User not found
+          userMentionCache[cacheKey] = null;
         }
-        final user = userMentionCache[cacheKey]!;
+      }
 
+      final user = userMentionCache[cacheKey];
+
+      if (user != null && mounted) {
         setState(() {
           _icon = user.avatar;
           _onClick = () => context.router.push(
             UserRoute(username: user.name, userId: user.id, initData: user),
           );
+          _onLongPress = () =>
+              showUserMenu(context, user: user, navigateOption: true);
         });
-      } else if (modifier == '!') {
-        if (!communityMentionCache.containsKey(cacheKey)) {
+      }
+    } else if (_modifier == '!') {
+      if (!communityMentionCache.containsKey(cacheKey)) {
+        try {
           communityMentionCache[cacheKey] = await context
               .read<AppController>()
               .api
@@ -192,9 +193,15 @@ class MentionWidgetState extends State<MentionWidget> {
                     ? name
                     : '$name@$host',
               );
+        } catch (_) {
+          // Community not found
+          communityMentionCache[cacheKey] = null;
         }
-        final community = communityMentionCache[cacheKey]!;
+      }
 
+      final community = communityMentionCache[cacheKey];
+
+      if (community != null && mounted) {
         setState(() {
           _icon = community.icon;
           _onClick = () => context.router.push(
@@ -204,22 +211,24 @@ class MentionWidgetState extends State<MentionWidget> {
               initData: community,
             ),
           );
+          _onLongPress = () => showCommunityMenu(
+            context,
+            detailedCommunity: community,
+            navigateOption: true,
+          );
         });
       }
-    } catch (_) {
-      // User/Community not found
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return InputChip(
-      label: Text(_displayName),
-      avatar: _icon != null ? Avatar(_icon) : null,
-      onPressed: _onClick,
-      visualDensity: const VisualDensity(
-        vertical: VisualDensity.minimumDensity,
-      ),
+    return DisplayName(
+      _displayName,
+      modifier: _modifier,
+      icon: _icon,
+      onTap: _onClick,
+      onLongPress: _onLongPress,
     );
   }
 }

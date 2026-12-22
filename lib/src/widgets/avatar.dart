@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_blurhash/flutter_blurhash.dart';
 import 'package:interstellar/src/models/image.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Avatar extends StatelessWidget {
-  const Avatar(
+  const new(
     this.image, {
     super.key,
     this.overrideImageProvider,

@@ -8,7 +8,7 @@ import 'package:interstellar/src/utils/models.dart';
 import 'package:interstellar/src/utils/utils.dart';
 
 class APIUsers {
-  APIUsers(this.client);
+  new(this.client);
 
   final ServerClient client;
 

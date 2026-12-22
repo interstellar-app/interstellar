@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/api/community_moderation.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/controller/router.gr.dart';
@@ -17,11 +16,12 @@ import 'package:interstellar/src/widgets/loading_button.dart';
 import 'package:interstellar/src/widgets/paging.dart';
 import 'package:interstellar/src/widgets/selection_menu.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 @RoutePage()
 class CommunityModPanelScreen extends StatefulWidget {
-  const CommunityModPanelScreen({
+  const new({
     @PathParam('communityId') required this.communityId,
     required this.initData,
     required this.onUpdate,
@@ -87,11 +87,7 @@ class _CommunityModPanelScreenState extends State<CommunityModPanelScreen> {
 }
 
 class CommunityModPanelBans extends StatefulWidget {
-  const CommunityModPanelBans({
-    required this.data,
-    required this.onUpdate,
-    super.key,
-  });
+  const new({required this.data, required this.onUpdate, super.key});
   final DetailedCommunityModel data;
   final void Function(DetailedCommunityModel) onUpdate;
 
@@ -149,11 +145,7 @@ class _CommunityModPanelBansState extends State<CommunityModPanelBans> {
 }
 
 class CommunityModPanelReports extends StatefulWidget {
-  const CommunityModPanelReports({
-    required this.data,
-    required this.onUpdate,
-    super.key,
-  });
+  const new({required this.data, required this.onUpdate, super.key});
   final DetailedCommunityModel data;
   final void Function(DetailedCommunityModel) onUpdate;
 
@@ -206,9 +198,8 @@ class _MagazineModPanelReportsState extends State<CommunityModPanelReports> {
                     ],
                   ),
                   onPressed: () async {
-                    final result = await reportStatusSelect(
-                      context,
-                    ).askSelection(context, _status);
+                    final result = await reportStatusSelect(context)
+                        .askSelection(context, _status);
                     if (result != null) {
                       setState(() {
                         _status = result;
@@ -227,7 +218,8 @@ class _MagazineModPanelReportsState extends State<CommunityModPanelReports> {
           communityId: widget.data.id,
           report: item,
           updateItem: (newItem) {
-            if (newItem == null) {
+            if (newItem == null ||
+                (_status != ReportStatus.any && newItem.status != _status)) {
               _pagingController.removeItem(item);
             } else {
               _pagingController.updateItem(item, newItem);
@@ -246,7 +238,7 @@ class _MagazineModPanelReportsState extends State<CommunityModPanelReports> {
 }
 
 class CommunityModReport extends StatefulWidget {
-  const CommunityModReport({
+  const new({
     required this.communityId,
     required this.report,
     required this.updateItem,
@@ -262,44 +254,44 @@ class CommunityModReport extends StatefulWidget {
 }
 
 class _CommunityModReportState extends State<CommunityModReport> {
-  bool _deleted = false;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _deleted =
-        widget.report.subjectPost?.visibility == PostVisibility.trashed ||
-        widget.report.subjectPost?.visibility == PostVisibility.soft_deleted;
-  }
-
   void _modMenu(BuildContext context) {
-    final ac = context.read<AppController>();
+    final moderation = context.read<AppController>().api.moderation;
+    final reportId = widget.report.id;
+
+    Future<void> updatePost(
+      Future<PostModel> Function(PostModel) action,
+    ) async {
+      if (!mounted || widget.report.id != reportId) return;
+      final post = widget.report.subjectPost;
+      if (post == null) return;
+
+      final updated = await action(post);
+      if (!mounted || widget.report.id != reportId) return;
+      widget.updateItem(widget.report.copyWith(subjectPost: updated));
+    }
+
     ContextMenu(
       items: [
         ContextMenuItem(
           title: l(context).pin,
-          onTap: () async => ac.api.moderation.postPin(
-            widget.report.subjectPost!.type,
-            widget.report.subjectPost!.id,
-            !widget.report.subjectPost!.isPinned,
+          onTap: () => updatePost(
+            (post) => moderation.postPin(post.type, post.id, !post.isPinned),
           ),
         ),
         ContextMenuItem(
           title: l(context).notSafeForWork_mark,
-          onTap: () async => ac.api.moderation.postMarkNSFW(
-            widget.report.subjectPost!.type,
-            widget.report.subjectPost!.id,
-            !widget.report.subjectPost!.isNSFW,
+          onTap: () => updatePost(
+            (post) => moderation.postMarkNSFW(post.type, post.id, !post.isNSFW),
           ),
         ),
         ContextMenuItem(
           title: l(context).delete,
-          onTap: () async => ac.api.moderation.postDelete(
-            widget.report.subjectPost!.type,
-            widget.report.subjectPost!.id,
-            !_deleted,
-          ),
+          onTap: () => updatePost((post) {
+            final deleted =
+                post.visibility == PostVisibility.trashed ||
+                post.visibility == PostVisibility.soft_deleted;
+            return moderation.postDelete(post.type, post.id, !deleted);
+          }),
         ),
         ContextMenuItem(
           title: l(context).banUser,
@@ -311,10 +303,8 @@ class _CommunityModReportState extends State<CommunityModReport> {
         ),
         ContextMenuItem(
           title: l(context).lock,
-          onTap: () async => ac.api.moderation.postLock(
-            widget.report.subjectPost!.type,
-            widget.report.subjectPost!.id,
-            !widget.report.subjectPost!.isLocked,
+          onTap: () => updatePost(
+            (post) => moderation.postLock(post.type, post.id, !post.isLocked),
           ),
         ),
       ],
@@ -432,7 +422,7 @@ class _CommunityModReportState extends State<CommunityModReport> {
                             .acceptReport(
                               widget.communityId,
                               widget.report.id,
-                              widget.report.subjectPost!.id,
+                              widget.report.subjectPost?.id,
                             );
                         widget.updateItem(report);
                       },
@@ -451,7 +441,7 @@ class _CommunityModReportState extends State<CommunityModReport> {
                             .rejectReport(
                               widget.communityId,
                               widget.report.id,
-                              widget.report.subjectPost!.id,
+                              widget.report.subjectPost?.id,
                             );
                         widget.updateItem(report);
                       },

@@ -1,7 +1,6 @@
 import 'package:auto_route/annotations.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/api/images.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/controller/server.dart';
@@ -13,11 +12,12 @@ import 'package:interstellar/src/widgets/loading_button.dart';
 import 'package:interstellar/src/widgets/open_webpage.dart';
 import 'package:interstellar/src/widgets/selection_menu.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 @RoutePage()
 class BehaviorSettingsScreen extends StatefulWidget {
-  const BehaviorSettingsScreen({super.key});
+  const new({super.key});
 
   @override
   State<BehaviorSettingsScreen> createState() => _BehaviorSettingsScreenState();
@@ -168,7 +168,7 @@ class _BehaviorSettingsScreenState extends State<BehaviorSettingsScreen> {
                 : null,
             onTap: () async {
               try {
-                final path = await FilePicker.platform.getDirectoryPath();
+                final path = await FilePicker.getDirectoryPath();
                 if (path == null) return;
                 ac.setDefaultDownloadDir(path);
                 setState(() {});

@@ -1,5 +1,4 @@
 import 'package:auto_route/annotations.dart';
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/controller/server.dart';
 import 'package:interstellar/src/models/user.dart';
@@ -7,11 +6,12 @@ import 'package:interstellar/src/screens/explore/explore_screen.dart';
 import 'package:interstellar/src/screens/settings/account_migration.dart';
 import 'package:interstellar/src/screens/settings/account_selection.dart';
 import 'package:interstellar/src/utils/utils.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 @RoutePage()
 class AccountResetScreen extends StatefulWidget {
-  const AccountResetScreen({super.key});
+  const new({super.key});
 
   @override
   State<AccountResetScreen> createState() => _AccountResetScreenState();
@@ -264,9 +264,8 @@ class _AccountResetScreenState extends State<AccountResetScreen> {
                       if (isAccountMbin)
                         CheckboxListTile(
                           title: Text(
-                            l(
-                              context,
-                            ).settings_accountReset_step2_resetUserFollows,
+                            l(context)
+                                .settings_accountReset_step2_resetUserFollows,
                           ),
                           value: _resetUserFollows.enabled,
                           onChanged: (value) => {
@@ -279,9 +278,8 @@ class _AccountResetScreenState extends State<AccountResetScreen> {
                       if (isAccountMbin)
                         CheckboxListTile(
                           title: Text(
-                            l(
-                              context,
-                            ).settings_accountReset_step2_resetUserBlocks,
+                            l(context)
+                                .settings_accountReset_step2_resetUserBlocks,
                           ),
                           value: _resetUserBlocks.enabled,
                           onChanged: (value) => {

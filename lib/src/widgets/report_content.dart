@@ -1,7 +1,7 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/utils/utils.dart';
 import 'package:interstellar/src/widgets/text_editor.dart';
+import 'package:material_ui/material_ui.dart';
 
 Future<String?> reportContent(BuildContext context, String contentTypeName) =>
     showDialog<String>(
@@ -11,7 +11,7 @@ Future<String?> reportContent(BuildContext context, String contentTypeName) =>
     );
 
 class ReportContentBody extends StatefulWidget {
-  const ReportContentBody({required this.contentTypeName, super.key});
+  const new({required this.contentTypeName, super.key});
 
   final String contentTypeName;
 

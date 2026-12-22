@@ -16,45 +16,31 @@ part 'post.freezed.dart';
 
 enum PostType { thread, microblog }
 
+// Values are mapped directly to enum names from JSON, must use underscores
+// and exact casing.
+// ignore: constant_identifier_names
 enum PostVisibility { visible, trashed, soft_deleted, private }
 
 @freezed
 abstract class PostListModel with _$PostListModel {
-  const factory PostListModel({
-    required List<PostModel> items,
-    required String? nextPage,
-  }) = _PostListModel;
+  const factory({required List<PostModel> items, required String? nextPage}) =
+      _PostListModel;
 
-  factory PostListModel.fromMbinEntries(JsonMap json) => PostListModel(
+  factory fromMbinEntries(JsonMap json) => PostListModel(
     items: (json['items']! as List<dynamic>)
         .map((post) => PostModel.fromMbinEntry(post as JsonMap))
         .toList(),
     nextPage: mbinCalcNextPaginationPage(json['pagination']! as JsonMap),
   );
 
-  factory PostListModel.fromMbinPosts(JsonMap json) => PostListModel(
+  factory fromMbinPosts(JsonMap json) => PostListModel(
     items: (json['items']! as List<dynamic>)
         .map((post) => PostModel.fromMbinPost(post as JsonMap))
         .toList(),
     nextPage: mbinCalcNextPaginationPage(json['pagination']! as JsonMap),
   );
 
-  factory PostListModel.fromMbinCombined(JsonMap json) => PostListModel(
-    items: (json['items']! as List<dynamic>)
-        .map((content) {
-          if (content['entry'] != null) {
-            return PostModel.fromMbinEntry(content['entry'] as JsonMap);
-          }
-          if (content['post'] != null) {
-            return PostModel.fromMbinPost(content['post'] as JsonMap);
-          }
-        })
-        .nonNulls
-        .toList(),
-    nextPage: mbinCalcNextPaginationPage(json['pagination']! as JsonMap),
-  );
-
-  factory PostListModel.fromLemmy(
+  factory fromLemmy(
     JsonMap json, {
     required List<(String, int)> langCodeIdPairs,
   }) => PostListModel(
@@ -70,7 +56,7 @@ abstract class PostListModel with _$PostListModel {
     nextPage: json['next_page'] as String?,
   );
 
-  factory PostListModel.fromPiefed(
+  factory fromPiefed(
     JsonMap json, {
     required List<(String, int)> langCodeIdPairs,
   }) => PostListModel(
@@ -89,7 +75,7 @@ abstract class PostListModel with _$PostListModel {
 
 @freezed
 abstract class PostModel with _$PostModel {
-  const factory PostModel({
+  const factory({
     required PostType type,
     required int id,
     required DetailedUserModel user,
@@ -97,7 +83,7 @@ abstract class PostModel with _$PostModel {
     required DomainModel? domain,
     required String? title,
     required String? url,
-    required ImageModel? image,
+    required List<ImageModel>? images,
     required String? body,
     required String? lang,
     required int numComments,
@@ -126,7 +112,7 @@ abstract class PostModel with _$PostModel {
     required List<EmojiReactionModel>? emojiReactions,
   }) = _PostModel;
 
-  factory PostModel.fromMbinEntry(JsonMap json) => PostModel(
+  factory fromMbinEntry(JsonMap json) => PostModel(
     type: PostType.thread,
     id: json['entryId']! as int,
     user: DetailedUserModel.fromMbin(json['user']! as JsonMap),
@@ -139,7 +125,9 @@ abstract class PostModel with _$PostModel {
     url: (json['type'] == 'image' && json['image'] != null)
         ? null
         : json['url'] as String?,
-    image: mbinGetOptionalImage(json['image'] as JsonMap?),
+    images: json['image'] == null
+        ? null
+        : [?mbinGetOptionalImage(json['image'] as JsonMap?)],
     body: json['body'] as String?,
     lang: json['lang']! as String,
     numComments: json['numComments']! as int,
@@ -178,7 +166,7 @@ abstract class PostModel with _$PostModel {
     emojiReactions: null,
   );
 
-  factory PostModel.fromMbinPost(JsonMap json) => PostModel(
+  factory fromMbinPost(JsonMap json) => PostModel(
     type: PostType.microblog,
     id: json['postId']! as int,
     user: DetailedUserModel.fromMbin(json['user']! as JsonMap),
@@ -186,7 +174,9 @@ abstract class PostModel with _$PostModel {
     domain: null,
     title: null,
     url: null,
-    image: mbinGetOptionalImage(json['image'] as JsonMap?),
+    images: json['image'] == null
+        ? null
+        : [?mbinGetOptionalImage(json['image'] as JsonMap?)],
     body: json['body'] as String?,
     lang: json['lang']! as String,
     numComments: json['comments']! as int,
@@ -221,11 +211,11 @@ abstract class PostModel with _$PostModel {
     emojiReactions: null,
   );
 
-  factory PostModel.fromLemmy(
+  factory fromLemmy(
     JsonMap json, {
     required List<(String, int)> langCodeIdPairs,
   }) {
-    final postView = json['post_view']! as JsonMap;
+    final postView = json['post_view'] as JsonMap? ?? json;
     final lemmyPost = postView['post']! as JsonMap;
     final lemmyCounts = postView['counts'] as JsonMap?;
 
@@ -233,12 +223,19 @@ abstract class PostModel with _$PostModel {
         (lemmyPost['url_content_type'] != null &&
             (lemmyPost['url_content_type']! as String).startsWith('image/')) ||
         (lemmyPost['url'] != null &&
-            (lookupMimeType(
-                  lemmyPost['url']! as String,
-                )?.startsWith('image/') ??
+            (lookupMimeType(lemmyPost['url']! as String)
+                    ?.startsWith('image/') ??
                 false));
 
     final imageDetails = json['image_details'] as JsonMap?;
+
+    final image = lemmyGetOptionalImage(
+      isImagePost
+          ? lemmyPost['url'] as String?
+          : lemmyPost['thumbnail_url'] as String?,
+      lemmyPost['alt_text'] as String?,
+      imageDetails,
+    );
 
     return PostModel(
       type: PostType.thread,
@@ -249,13 +246,7 @@ abstract class PostModel with _$PostModel {
       title: lemmyPost['name']! as String,
       // Only include link if it's not an Image post
       url: isImagePost ? null : lemmyPost['url'] as String?,
-      image: lemmyGetOptionalImage(
-        isImagePost
-            ? lemmyPost['url'] as String?
-            : lemmyPost['thumbnail_url'] as String?,
-        lemmyPost['alt_text'] as String?,
-        imageDetails,
-      ),
+      images: image == null ? null : [image],
       body: lemmyPost['body'] as String?,
       lang: langCodeIdPairs
           .where((pair) => pair.$2 == lemmyPost['language_id']! as int)
@@ -311,7 +302,7 @@ abstract class PostModel with _$PostModel {
     );
   }
 
-  factory PostModel.fromPiefed(
+  factory fromPiefed(
     JsonMap json, {
     required List<(String, int)> langCodeIdPairs,
   }) {
@@ -319,16 +310,34 @@ abstract class PostModel with _$PostModel {
     final piefedPost = postView['post']! as JsonMap;
     final piefedCounts = postView['counts']! as JsonMap;
 
-    final isImagePost =
-        (piefedPost['url_content_type'] != null &&
-            (piefedPost['url_content_type']! as String).startsWith('image/')) ||
-        (piefedPost['url'] != null &&
-            (lookupMimeType(
-                  piefedPost['url']! as String,
-                )?.startsWith('image/') ??
-                false));
-
-    final imageDetails = piefedPost['image_details'] as JsonMap?;
+    var images = <ImageModel>[];
+    switch (piefedPost['post_type']) {
+      case 'Image':
+        {
+          final isImagePost =
+              (piefedPost['url_content_type'] != null &&
+                  (piefedPost['url_content_type']! as String).startsWith(
+                    'image/',
+                  )) ||
+              (piefedPost['url'] != null &&
+                  (lookupMimeType(piefedPost['url']! as String)
+                          ?.startsWith('image/') ??
+                      false));
+          final imageDetails = piefedPost['image_details'] as JsonMap?;
+          images = [
+            ?lemmyGetOptionalImage(
+              isImagePost
+                  ? piefedPost['url'] as String?
+                  : piefedPost['thumbnail_url'] as String?,
+              piefedPost['alt_text'] as String?,
+              imageDetails,
+            ),
+          ];
+        }
+      case 'Gallery':
+        final gallery = piefedPost['gallery']! as List<dynamic>;
+        images = gallery.map((i) => ImageModel.fromLemmy(i as String)).toList();
+    }
 
     return PostModel(
       type: PostType.thread,
@@ -338,14 +347,8 @@ abstract class PostModel with _$PostModel {
       domain: null,
       title: piefedPost['title']! as String,
       // Only include link if it's not an Image post
-      url: isImagePost ? null : piefedPost['url'] as String?,
-      image: lemmyGetOptionalImage(
-        isImagePost
-            ? piefedPost['url'] as String?
-            : piefedPost['thumbnail_url'] as String?,
-        piefedPost['alt_text'] as String?,
-        imageDetails,
-      ),
+      url: images.isNotEmpty ? null : piefedPost['url'] as String?,
+      images: images.isEmpty ? null : images,
       body: piefedPost['body'] as String?,
       lang: langCodeIdPairs
           .where((pair) => pair.$2 == piefedPost['language_id']! as int)

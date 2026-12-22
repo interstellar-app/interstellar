@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:auto_route/auto_route.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/controller/router.gr.dart';
 import 'package:interstellar/src/controller/server.dart';
@@ -13,11 +12,12 @@ import 'package:interstellar/src/widgets/list_tile_select.dart';
 import 'package:interstellar/src/widgets/list_tile_switch.dart';
 import 'package:interstellar/src/widgets/selection_menu.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 @RoutePage()
 class DisplaySettingsScreen extends StatelessWidget {
-  const DisplaySettingsScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -34,9 +34,8 @@ class DisplaySettingsScreen extends StatelessWidget {
               getLanguageName(context, ac.profile.appLanguage, true),
             ),
             onTap: () async {
-              final langCode = await languageSelectionMenuAppSupported(
-                context,
-              ).askSelection(context, ac.selectedProfileValue.appLanguage);
+              final langCode = await languageSelectionMenuAppSupported(context)
+                  .askSelection(context, ac.selectedProfileValue.appLanguage);
 
               if (langCode == null) return;
 
@@ -52,9 +51,8 @@ class DisplaySettingsScreen extends StatelessWidget {
               themeModeSelect(context).getOption(ac.profile.themeMode).title,
             ),
             onTap: () async {
-              final themeMode = await themeModeSelect(
-                context,
-              ).askSelection(context, ac.selectedProfileValue.themeMode);
+              final themeMode = await themeModeSelect(context)
+                  .askSelection(context, ac.selectedProfileValue.themeMode);
 
               if (themeMode == null) return;
 
@@ -70,9 +68,8 @@ class DisplaySettingsScreen extends StatelessWidget {
               colorSchemeNameMap(context)[ac.profile.colorScheme]!,
             ),
             onTap: () async {
-              final colorScheme = await colorSchemeSelect(
-                context,
-              ).askSelection(context, ac.selectedProfileValue.colorScheme);
+              final colorScheme = await colorSchemeSelect(context)
+                  .askSelection(context, ac.selectedProfileValue.colorScheme);
 
               if (colorScheme == null) return;
 
@@ -106,6 +103,15 @@ class DisplaySettingsScreen extends StatelessWidget {
             leading: const Icon(Symbols.vertical_split_rounded),
             title: Text(l(context).settings_postLayoutOrder),
             onTap: () => context.router.push(const PostLayoutSettingsRoute()),
+          ),
+          ListTileSwitch(
+            leading: const Icon(Symbols.arrow_upward_rounded),
+            title: Text(l(context).settings_splitVotes),
+            subtitle: Text(l(context).settings_splitVotes_help),
+            value: ac.profile.splitVotes,
+            onChanged: (newValue) => ac.updateProfile(
+              ac.selectedProfileValue.copyWith(splitVotes: newValue),
+            ),
           ),
           ListTileSwitch(
             leading: const Icon(Symbols.view_day_rounded),

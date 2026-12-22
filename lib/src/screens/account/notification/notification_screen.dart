@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/api/notifications.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/controller/server.dart';
@@ -10,10 +9,11 @@ import 'package:interstellar/src/widgets/loading_button.dart';
 import 'package:interstellar/src/widgets/paging.dart';
 import 'package:interstellar/src/widgets/selection_menu.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class NotificationsScreen extends StatefulWidget {
-  const NotificationsScreen({super.key});
+  const new({super.key});
 
   @override
   State<NotificationsScreen> createState() => _NotificationsScreenState();
@@ -51,9 +51,8 @@ class _NotificationsScreenState extends State<NotificationsScreen>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final currentNotificationFilter = notificationFilterSelect(
-      context,
-    ).getOption(filter);
+    final currentNotificationFilter = notificationFilterSelect(context)
+        .getOption(filter);
 
     return AdvancedPagedScrollView(
       controller: _pagingController,
@@ -76,9 +75,8 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                       ],
                     ),
                     onPressed: () async {
-                      final result = await notificationFilterSelect(
-                        context,
-                      ).askSelection(context, filter);
+                      final result = await notificationFilterSelect(context)
+                          .askSelection(context, filter);
 
                       if (result != null) {
                         setState(() {

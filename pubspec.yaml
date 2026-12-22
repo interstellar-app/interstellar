@@ -3,22 +3,22 @@ name: interstellar
 # Prevent accidental publishing to pub.dev.
 publish_to: 'none'
 
-version: 0.11.4+26
+version: 0.12.0+27
 
 environment:
-  sdk: '>=3.9.0 <4.0.0'
-  flutter: 3.41.1
+  sdk: '>=3.13.0 <4.0.0'
+  flutter: 3.50.1
 
 dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  flutter_markdown: ^0.7.7
+  flutter_markdown_plus: ^1.0.12
   http: ^1.6.0
   http_parser: ^4.1.2
   path: ^1.9.1
-  mime: ^2.0.0
+  mime: ^2.1.0
   infinite_scroll_pagination: ^5.1.1
   intl: any
   media_kit: ^1.2.6
@@ -31,59 +31,58 @@ dependencies:
   youtube_explode_dart: ^3.1.0
   freezed_annotation: ^3.1.0
   image_picker: ^1.2.1
-  dynamic_color: ^1.8.1
+  dynamic_color: ^2.1.0
   markdown: ^7.3.0
   expandable: ^5.0.1
   flutter_blurhash: ^0.9.1
   unifiedpush: ^6.2.0
   webpush_encryption: 1.0.1
-  flutter_local_notifications: ^20.1.0
-  flex_color_scheme: ^8.4.0
-  share_plus: ^12.0.1
+  flutter_local_notifications: ^23.0.0
+  flex_color_scheme: ^9.0.0
+  share_plus: ^13.3.1
   path_provider: ^2.1.5
   window_manager: ^0.5.1
-  material_symbols_icons: ^4.2906.0
+  material_symbols_icons: ^4.2960.0
   json_annotation: ^4.10.0
   sembast: ^3.8.6
-  package_info_plus: ^9.0.0
+  package_info_plus: ^10.2.2
   flutter_localized_locales: ^2.0.5
   crypto: ^3.0.7
-  file_picker: ^10.3.10
+  file_picker: ^13.3.0
+  media_scanner: ^2.2.1
   any_link_preview: ^3.0.3
   simplytranslate: ^2.2.2
   visibility_detector: ^0.4.0+2
   logger: ^2.6.2
   extended_image: ^10.0.1
   drift: ^2.31.0
-  drift_flutter: ^0.2.8
+  drift_flutter: ^0.3.1
   drift_db_viewer: ^2.1.0
-  sqlite3: ^2.9.4
+  sqlite3: ^3.8.0
   collection: ^1.19.1
   flutter_colorpicker: ^1.1.0
   flutter_launcher_icons: ^0.14.4
   build_runner: ^2.11.1
-  freezed: ^3.2.5
+  freezed: ^4.0.1
   json_serializable: ^6.12.0
   drift_dev: ^2.31.0
   build: ^4.0.4
-  very_good_analysis: ^10.1.0
-  auto_route_generator: ^10.5.0
-  auto_route: ^11.1.0
-  flutter_web_auth_2:
-    git:
-      url: https://github.com/interstellar-app/flutter_web_auth_2.git
-      path: flutter_web_auth_2
-      ref: b1af971b79160979320a4865e238dcaacf69b624
+  very_good_analysis: ^11.0.0
+  auto_route_generator: ^10.6.0
+  auto_route: ^11.2.0
+  flutter_web_auth_2: ^6.1.0
   web: ^1.1.1
   unifiedpush_platform_interface: ^4.0.0
   unifiedpush_storage_interface: ^1.0.0
 
-# Needed for 16kb page, remove once this pr (https://github.com/google/webcrypto.dart/pull/238) is merged and the next version is released.
+  material_ui: any
+  flutter_markdown: any
 dependency_overrides:
-  webcrypto:
+  flutter_web_auth_2_desktop_webview:
     git:
-      url: https://github.com/matehat/webcrypto.dart.git
-      ref: dbb909449cee4b62f352a41038243a1c10690323
+      url: https://github.com/ThexXTURBOXx/flutter_web_auth_2
+      ref: 6.1.0
+      path: flutter_web_auth_2_desktop_webview_stub
 
 flutter:
   uses-material-design: true

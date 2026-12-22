@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Wrapper extends StatelessWidget {
-  const Wrapper({
+  const new({
     required this.shouldWrap,
     required this.parentBuilder,
     required this.child,

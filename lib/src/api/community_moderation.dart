@@ -8,7 +8,7 @@ import 'package:interstellar/src/utils/utils.dart';
 enum ReportStatus { any, approved, pending, rejected }
 
 class APICommunityModeration {
-  APICommunityModeration(this.client);
+  new(this.client);
 
   final ServerClient client;
 
@@ -53,7 +53,7 @@ class APICommunityModeration {
   Future<CommunityReportModel> acceptReport(
     int communityId,
     int reportId,
-    int postId,
+    int? postId,
   ) async {
     switch (client.software) {
       case ServerSoftware.mbin:
@@ -63,6 +63,9 @@ class APICommunityModeration {
 
         return CommunityReportModel.fromMbin(response.bodyJson);
       case ServerSoftware.lemmy:
+        if (postId == null) {
+          throw StateError('A Lemmy post report requires a post ID');
+        }
         {
           const path = '/post/remove';
 
@@ -92,7 +95,7 @@ class APICommunityModeration {
   Future<CommunityReportModel> rejectReport(
     int communityId,
     int reportId,
-    int postId,
+    int? postId,
   ) async {
     switch (client.software) {
       case ServerSoftware.mbin:
@@ -102,6 +105,9 @@ class APICommunityModeration {
 
         return CommunityReportModel.fromMbin(response.bodyJson);
       case ServerSoftware.lemmy:
+        if (postId == null) {
+          throw StateError('A Lemmy post report requires a post ID');
+        }
         {
           const path = '/post/remove';
 

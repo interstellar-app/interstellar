@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/app.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/controller/database/database.dart';
@@ -10,6 +9,7 @@ import 'package:interstellar/src/utils/globals.dart';
 import 'package:interstellar/src/utils/http_client.dart';
 import 'package:interstellar/src/utils/utils.dart';
 import 'package:interstellar/src/widgets/markdown/drafts_controller.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
@@ -56,9 +56,14 @@ void main(List<String> args) async {
   };
 
   if (PlatformIs.android || PlatformIs.linux) {
-    final isBackground = args.contains("--unifiedpush-bg");
+    final isBackground = args.contains('--unifiedpush-bg');
+    final shouldWriteService = !args.contains('--unifiedpush-no-write-service');
 
-    await initPushNotifications(ac, isBackground);
+    await initPushNotifications(
+      ac,
+      isBackground: isBackground,
+      shouldWriteService: shouldWriteService,
+    );
 
     if (isBackground) return;
   }

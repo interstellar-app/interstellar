@@ -1,9 +1,9 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class Blur extends StatelessWidget {
-  const Blur(
+  const new(
     this.child, {
     super.key,
     this.blur = 16,

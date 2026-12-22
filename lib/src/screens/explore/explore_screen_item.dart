@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/api/feed_source.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/controller/router.gr.dart';
@@ -22,16 +21,11 @@ import 'package:interstellar/src/widgets/menus/user_menu.dart';
 import 'package:interstellar/src/widgets/subscription_button.dart';
 import 'package:interstellar/src/widgets/user_status_icons.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class ExploreScreenItem extends StatelessWidget {
-  const ExploreScreenItem(
-    this.item,
-    this.onUpdate, {
-    super.key,
-    this.onTap,
-    this.button,
-  });
+  const new(this.item, this.onUpdate, {super.key, this.onTap, this.button});
 
   final dynamic item;
   final void Function(dynamic newValue) onUpdate;
@@ -148,7 +142,7 @@ class ExploreScreenItem extends StatelessWidget {
                 FeedInputState(
                   title: title,
                   source: i.owner == null ? FeedSource.topic : FeedSource.feed,
-                  sourceId: i.id,
+                  sourceId: i.id.toString(),
                 ),
               ],
             ),

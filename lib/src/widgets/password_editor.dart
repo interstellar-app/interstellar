@@ -1,13 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/utils/utils.dart';
+import 'package:material_ui/material_ui.dart';
 
 class PasswordEditor extends StatefulWidget {
-  const PasswordEditor(
-    this.controller, {
-    this.onChanged,
-    this.maxLength,
-    super.key,
-  });
+  const new(this.controller, {this.onChanged, this.maxLength, super.key});
 
   final TextEditingController controller;
   final void Function(String)? onChanged;

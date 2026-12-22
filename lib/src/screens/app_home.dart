@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/controller/router.gr.dart';
@@ -15,14 +14,12 @@ import 'package:interstellar/src/utils/globals.dart';
 import 'package:interstellar/src/utils/utils.dart';
 import 'package:interstellar/src/widgets/wrapper.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 @RoutePage()
 class AppInstanceScreen extends StatelessWidget {
-  const AppInstanceScreen({
-    @PathParam('instance') required this.instance,
-    super.key,
-  });
+  const new({@PathParam('instance') required this.instance, super.key});
 
   final String instance;
 
@@ -34,7 +31,7 @@ class AppInstanceScreen extends StatelessWidget {
 
 @RoutePage()
 class AppHome extends StatefulWidget {
-  const AppHome({super.key});
+  const new({super.key});
 
   @override
   State<AppHome> createState() => _AppHomeState();

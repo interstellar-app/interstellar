@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/controller/router.gr.dart';
@@ -7,10 +6,11 @@ import 'package:interstellar/src/models/community.dart';
 import 'package:interstellar/src/utils/utils.dart';
 import 'package:interstellar/src/widgets/avatar.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class CommunityPicker extends StatefulWidget {
-  const CommunityPicker({
+  const new({
     required this.value,
     required this.onChange,
     this.microblogMode = false,
@@ -68,10 +68,10 @@ class _CommunityPickerState extends State<CommunityPicker> {
       optionsBuilder: (TextEditingValue textEditingValue) async {
         final exactFuture =
             (context.read<AppController>().api.community.getByName(
-                      textEditingValue.text,
-                    )
-                    as Future<DetailedCommunityModel?>)
-                .onError((error, stackTrace) => null);
+              textEditingValue.text,
+            ) as Future<DetailedCommunityModel?>).onError(
+              (error, stackTrace) => null,
+            );
 
         final searchFuture = context.read<AppController>().api.community.list(
           search: nullIfEmpty(textEditingValue.text),
