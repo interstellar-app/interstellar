@@ -170,80 +170,82 @@ class _AdvancedImagePageState extends State<AdvancedImagePage> {
     final titleStyle = Theme.of(context).textTheme.titleLarge!
         .copyWith(shadows: shadows);
 
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.title, style: titleStyle),
-        iconTheme: const IconThemeData(color: Colors.white, shadows: shadows),
-        backgroundColor: Colors.transparent,
-        actions: [
-          LoadingIconButton(
-            onPressed: () async {
-              await downloadFile(
-                context,
-                Uri.parse(widget.image.src),
-                widget.image.src.split('/').last,
-                defaultDir: context.read<AppController>().defaultDownloadDir,
-              );
-            },
-            onLongPress: () async {
-              await downloadFile(
-                context,
-                Uri.parse(widget.image.src),
-                widget.image.src.split('/').last,
-              );
-            },
-            icon: const Icon(Symbols.download_rounded),
-          ),
-          if (!PlatformIs.linux)
+    return MaterialUiCompatibilityBridge(
+      child: Scaffold(
+        extendBodyBehindAppBar: true,
+        appBar: AppBar(
+          title: Text(widget.title, style: titleStyle),
+          iconTheme: const IconThemeData(color: Colors.white, shadows: shadows),
+          backgroundColor: Colors.transparent,
+          actions: [
             LoadingIconButton(
-              onPressed: () async => shareFile(
-                Uri.parse(widget.image.src),
-                widget.image.src.split('/').last,
-              ),
-              icon: const Icon(Symbols.share_rounded),
+              onPressed: () async {
+                await downloadFile(
+                  context,
+                  Uri.parse(widget.image.src),
+                  widget.image.src.split('/').last,
+                  defaultDir: context.read<AppController>().defaultDownloadDir,
+                );
+              },
+              onLongPress: () async {
+                await downloadFile(
+                  context,
+                  Uri.parse(widget.image.src),
+                  widget.image.src.split('/').last,
+                );
+              },
+              icon: const Icon(Symbols.download_rounded),
             ),
-        ],
-      ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: ExtendedImageSlidePage(
-              child: SafeArea(
-                child: AdvancedImage(
-                  widget.image,
-                  hero: widget.hero,
-                  fit: widget.fit,
+            if (!PlatformIs.linux)
+              LoadingIconButton(
+                onPressed: () async => shareFile(
+                  Uri.parse(widget.image.src),
+                  widget.image.src.split('/').last,
                 ),
+                icon: const Icon(Symbols.share_rounded),
               ),
-            ),
-          ),
-          if (widget.image.altText != null)
-            Align(
-              alignment: Alignment.bottomRight,
-              child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: TextButton(
-                    onPressed: () => showDialog<void>(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        title: Text(l(context).altText),
-                        content: Text(widget.image.altText!),
-                        actions: [
-                          OutlinedButton(
-                            onPressed: () => context.router.pop(),
-                            child: Text(l(context).close),
-                          ),
-                        ],
-                      ),
-                    ),
-                    child: const Text('ALT', style: TextStyle(fontSize: 20)),
+          ],
+        ),
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: ExtendedImageSlidePage(
+                child: SafeArea(
+                  child: AdvancedImage(
+                    widget.image,
+                    hero: widget.hero,
+                    fit: widget.fit,
                   ),
                 ),
               ),
             ),
-        ],
+            if (widget.image.altText != null)
+              Align(
+                alignment: Alignment.bottomRight,
+                child: SafeArea(
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: TextButton(
+                      onPressed: () => showDialog<void>(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: Text(l(context).altText),
+                          content: Text(widget.image.altText!),
+                          actions: [
+                            OutlinedButton(
+                              onPressed: () => context.router.pop(),
+                              child: Text(l(context).close),
+                            ),
+                          ],
+                        ),
+                      ),
+                      child: const Text('ALT', style: TextStyle(fontSize: 20)),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
