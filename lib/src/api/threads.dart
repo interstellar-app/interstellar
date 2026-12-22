@@ -51,25 +51,41 @@ class APIThreads {
       );
     }
     final path = switch (source) {
-      FeedSource.all || FeedSource.local => '/combined',
-      FeedSource.subscribed => '/combined/subscribed',
-      FeedSource.moderated => '/combined/moderated',
-      FeedSource.favorited => '/combined/favourited',
-      FeedSource.community => '/magazine/${sourceId!}/combined',
-      FeedSource.user => '/users/${sourceId!}/content',
+      FeedSource.all || FeedSource.local => '/combined/v2',
+      FeedSource.subscribed => '/combined/v2/subscribed',
+      FeedSource.moderated => '/combined/v2/moderated',
+      FeedSource.favorited => '/combined/v2/favourited',
+      FeedSource.community => '/magazine/${sourceId!}/combined/v2',
+      // FeedSource.user => '/users/${sourceId!}/content',
       _ => throw Exception('Unsupported Combined feed source'),
     };
+
+    // Mbin combined/v2 route uses two different cursor values. Interstellar
+    // combines them into one string, separated by a newline.
+    final [currCursor1, currCursor2] = (page ?? '\n').split('\n');
+
     final response = await client.get(
       path,
       queryParams: {
-        'p': page,
+        'cursor': currCursor1,
+        'cursor2': currCursor2,
         'sort': mbinGetSort(sort)?.name,
         'time': mbinGetSortTime(sort),
         if (source == FeedSource.local) 'federation': 'local',
         if (includeBoosts) 'includeBoosts': 'true',
       },
     );
-    return FeedPage.fromMbinCombined(response.bodyJson);
+    final json = response.bodyJson;
+
+    final paginationJson = json['pagination']! as JsonMap;
+    final nextCursor1 = paginationJson['nextCursor'] as String?;
+    final nextCursor2 = paginationJson['nextCursor2'] as String?;
+
+    final nextPage = nextCursor1 == null && nextCursor2 == null
+        ? null
+        : '$nextCursor1\n$nextCursor2';
+
+    return FeedPage.fromMbinCombined(json, nextPage);
   }
 
   Future<PostListModel> list(
