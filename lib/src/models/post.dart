@@ -227,7 +227,7 @@ abstract class PostModel with _$PostModel {
                     ?.startsWith('image/') ??
                 false));
 
-    final imageDetails = json['image_details'] as JsonMap?;
+    final imageDetails = postView['image_details'] as JsonMap?;
 
     final image = lemmyGetOptionalImage(
       isImagePost

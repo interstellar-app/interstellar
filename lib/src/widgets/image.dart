@@ -97,10 +97,29 @@ class AdvancedImage extends StatelessWidget {
                     );
                   } else if (image.blurHashWidth != null &&
                       image.blurHashHeight != null) {
-                    return SizedBox(
-                      height: image.blurHashHeight?.toDouble(),
-                      width: image.blurHashWidth?.toDouble(),
-                      child: const Center(child: CircularProgressIndicator()),
+                    return LayoutBuilder(
+                      builder: (context, constraints) {
+                        final inputSize = Size(
+                          image.blurHashWidth!.toDouble(),
+                          image.blurHashHeight!.toDouble(),
+                        );
+                        final outputSize = Size(
+                          constraints.maxWidth,
+                          constraints.maxHeight,
+                        );
+                        final size = applyBoxFit(
+                          fit,
+                          inputSize,
+                          outputSize,
+                        ).destination;
+                        return SizedBox(
+                          height: size.height,
+                          width: size.width,
+                          child: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        );
+                      },
                     );
                   }
                 } else if (state.extendedImageLoadState == LoadState.failed) {
