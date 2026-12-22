@@ -2,12 +2,39 @@
 
 # Copied from https://github.com/thunder-app/thunder/blob/develop/.github/workflows/instances.yml
 
-curl -H 'Content-Type: application/json' -X POST -d '{"query": "query {nodes(softwarename: \"lemmy\") {domain}}"}' https://api.fediverse.observer 2> /dev/null | jq -r '.data.nodes | .[] | .domain' | sort | uniq -i > lemmy_instances.txt
-curl -H 'Content-Type: application/json' -X POST -d '{"query": "query {nodes(softwarename: \"piefed\") {domain}}"}' https://api.fediverse.observer 2> /dev/null | jq -r '.data.nodes | .[] | .domain' | sort | uniq -i > piefed_instances.txt
-curl -H 'Content-Type: application/json' -X POST -d '{"query": "query {nodes(softwarename: \"mbin\") {domain}}"}' https://api.fediverse.observer 2> /dev/null | jq -r '.data.nodes | .[] | .domain' | sort | uniq -i > mbin_instances.txt
+function paged() {
+    software=$1
+    # fill hardcoded domains to include with empty list as default
+    domains="${2:-}"
 
-# Theres a lot more mastodon instances so only include those with certain active user count.
-curl -H 'Content-Type: application/json' -X POST -d '{"query": "query {nodes(softwarename: \"mastodon\") {domain active_users_monthly}}"}' https://api.fediverse.observer 2> /dev/null | jq -r '.data.nodes | .[] | select(.active_users_monthly > 100) | .domain' | sort | uniq -i > mastodon_instances.txt
+    url="https://api.fedidb.org/v1/servers?software=${software}&limit=40"
+
+    while true
+    do
+        data=$(curl -X GET $url 2> /dev/null)
+        domains="${domains}"$'\n'"$(echo $data | jq -r '.data[].domain')"
+        url=$(echo $data | jq -r .links.next)
+
+        if [ -z $url ]; then
+            break
+        fi
+    done
+    printf '%s\n' "$domains" > "${software}_instances.txt"
+}
+function dataset() {
+    software=$1
+    # fill hardcoded domains to include with empty list as default
+    domains="${2:-}"
+    url=https://api.fedidb.org/datasets/server-domains/${software}.txt.gz
+    wget -O - $url | gunzip > ${software}_instances.txt
+    echo $domains >> ${software}_instances.txt
+}
+
+
+paged 'mbin' 'fedia.io'
+dataset 'lemmy'
+dataset 'piefed'
+dataset 'mastodon'
 
 cat lemmy_instances.txt piefed_instances.txt mbin_instances.txt mastodon_instances.txt | sort | uniq -i > instances.txt
 
