@@ -45,7 +45,7 @@ class FeedPage {
     items: page.items.map(FeedItem.post).toList(),
     nextPage: page.nextPage,
   );
-  factory fromMbinCombined(JsonMap json) {
+  factory fromMbinCombined(JsonMap json, String? nextPage) {
     final items = <FeedItem>[];
     for (final raw in json['items']! as List<dynamic>) {
       final content = raw as JsonMap;
@@ -71,10 +71,7 @@ class FeedPage {
         );
       }
     }
-    return FeedPage(
-      items: items,
-      nextPage: mbinCalcNextPaginationPage(json['pagination']! as JsonMap),
-    );
+    return FeedPage(items: items, nextPage: nextPage);
   }
   final List<FeedItem> items;
   final String? nextPage;
