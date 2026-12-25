@@ -1,6 +1,7 @@
-#!/bin/sh
+#!/usr/bin/env bash
+set -euo pipefail
 
-# Copied from https://github.com/thunder-app/thunder/blob/develop/.github/workflows/instances.yml
+# Derived from https://github.com/thunder-app/thunder/blob/develop/.github/workflows/instances.yml
 
 function paged() {
     software=$1
@@ -12,31 +13,30 @@ function paged() {
     while true
     do
         data=$(curl -X GET $url 2> /dev/null)
-        domains="${domains}"$'\n'"$(echo $data | jq -r '.data[].domain')"
-        url=$(echo $data | jq -r .links.next)
+        domains="${domains}"$'\n'"$(echo "$data" | jq -r '.data[].domain')"
+        url=$(echo "$data" | jq -r '.links.next // empty')
 
         if [ -z $url ]; then
             break
         fi
     done
-    printf '%s\n' "$domains" > "${software}_instances.txt"
+    echo "$domains" | sort -u > "${software}_instances.txt"
 }
 function dataset() {
     software=$1
     # fill hardcoded domains to include with empty list as default
     domains="${2:-}"
     url=https://api.fedidb.org/datasets/server-domains/${software}.txt.gz
-    wget -O - $url | gunzip > ${software}_instances.txt
-    echo $domains >> ${software}_instances.txt
+    domains+=$(wget -O - $url | gunzip)
+    echo "$domains" | sort -u > ${software}_instances.txt
 }
-
 
 paged 'mbin' 'fedia.io'
 dataset 'lemmy'
 dataset 'piefed'
 dataset 'mastodon'
 
-cat lemmy_instances.txt piefed_instances.txt mbin_instances.txt mastodon_instances.txt | sort | uniq -i > instances.txt
+cat lemmy_instances.txt piefed_instances.txt mbin_instances.txt mastodon_instances.txt | sort -u > instances.txt
 
 cat << EOF > lib/src/utils/instances.dart
 import 'package:interstellar/src/controller/server.dart';

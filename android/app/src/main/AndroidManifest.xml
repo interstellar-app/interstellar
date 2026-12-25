@@ -38,7 +38,6 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https"/>
                 <!--#AUTO_GEN_INSTANCE_LIST_DO_NOT_TOUCH#-->
-                <data android:host="" />
                 <data android:host="00000.systems" />
                 <data android:host="0371.uk" />
                 <data android:host="0x000.co" />
@@ -8335,7 +8334,6 @@
                 <data android:host="test.mascodon.jp" />
                 <data android:host="testodon.crazynewworld.net" />
                 <data android:host="test.social.mythic-beasts.com" />
-                <data android:host="test.test" />
                 <data android:host="test.tyrol.social" />
                 <data android:host="test.vspo.me" />
                 <data android:host="tetrax.de" />
