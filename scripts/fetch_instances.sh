@@ -40,6 +40,7 @@ cat lemmy_instances.txt piefed_instances.txt mbin_instances.txt mastodon_instanc
 
 cat << EOF > lib/src/utils/instances.dart
 import 'package:interstellar/src/controller/server.dart';
+
 const Map<String, ServerSoftware> knownInstances = {
 $(awk '{ print "  \047"$0"\047: ServerSoftware.mbin," }' mbin_instances.txt)
 

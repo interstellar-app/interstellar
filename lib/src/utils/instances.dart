@@ -1,4 +1,5 @@
 import 'package:interstellar/src/controller/server.dart';
+
 const Map<String, ServerSoftware> knownInstances = {
   'agora.energieincomune.com': ServerSoftware.mbin,
   'bin.pivox.net': ServerSoftware.mbin,
