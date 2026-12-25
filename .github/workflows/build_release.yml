@@ -17,7 +17,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Gather build info
         id: build_info
@@ -27,7 +27,7 @@ jobs:
 
       - name: Draft v${{ steps.build_info.outputs.INTERSTELLAR_VERSION }} release
         id: draft_release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ steps.build_info.outputs.INTERSTELLAR_VERSION }}
           draft: true
@@ -73,7 +73,7 @@ jobs:
     steps:
       - name: Install android dependencies
         if: matrix.target_os == 'android'
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           java-version: '21'
           distribution: temurin
@@ -91,7 +91,7 @@ jobs:
         uses: ilammy/setup-nasm@v1
 
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -99,6 +99,13 @@ jobs:
           # Use master until Flutter action is fixed for arm (https://github.com/subosito/flutter-action/issues/345)
           channel: ${{ matrix.target == 'linux-aarch64' && 'master' || 'stable' }}
           flutter-version: ${{ needs.prepare-release.outputs.flutter_version }}
+
+      # Remove pre-installed NDKs so Flutter native hooks cannot pick the wrong one.
+      # This is needed for reproducible builds: https://github.com/interstellar-app/interstellar/issues/437.
+      # May be able to remove this block once https://github.com/flutter/flutter/issues/197366 is released.
+      - name: Remove pre-installed Android NDKs
+        if: matrix.target_os == 'android'
+        run: rm -r /usr/local/lib/android/sdk/ndk
 
       # Needed to fix "detected dubious ownership in repository" error caused by Linux containerization
       - name: git-config add safe directory
@@ -166,7 +173,7 @@ jobs:
 
       - name: Create setup exe for windows
         if: matrix.target_os == 'windows'
-        uses: Minionguyjpro/Inno-Setup-Action@v1.2.7
+        uses: Minionguyjpro/Inno-Setup-Action@v1.3.0
         with:
           path: scripts/build-windows-setup.iss
           options: /O+

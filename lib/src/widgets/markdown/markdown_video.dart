@@ -1,10 +1,14 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_markdown/flutter_markdown.dart' as mdf;
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart' as mdf;
 import 'package:interstellar/src/widgets/video.dart';
 import 'package:markdown/markdown.dart' as md;
+import 'package:material_ui/material_ui.dart';
 
 class VideoMarkdownSyntax extends md.InlineSyntax {
-  VideoMarkdownSyntax() : super(r'!\[video\/mp4\]\((https:\/\/[^\s]+\.mp4)\)');
+  new()
+    : super(
+        r'!\[video\/mp4\]\((https:\/\/[^\s]+\.mp4)\)',
+        startCharacter: '!'.codeUnitAt(0),
+      );
 
   @override
   bool onMatch(md.InlineParser parser, Match match) {
@@ -14,7 +18,7 @@ class VideoMarkdownSyntax extends md.InlineSyntax {
 }
 
 class YoutubeEmbedSyntax extends md.InlineSyntax {
-  YoutubeEmbedSyntax() : super(_youtubePattern);
+  new() : super(_youtubePattern);
 
   //from here https://stackoverflow.com/a/61033353
   static const _youtubePattern =
@@ -83,7 +87,7 @@ class YoutubeEmbedSyntax extends md.InlineSyntax {
 }
 
 class VideoMarkdownBuilder extends mdf.MarkdownElementBuilder {
-  VideoMarkdownBuilder({this.enableBlur = false});
+  new({this.enableBlur = false});
 
   final bool enableBlur;
 

@@ -1,7 +1,6 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:collection/collection.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
-import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/controller/database/database.dart';
@@ -35,6 +34,7 @@ import 'package:interstellar/src/widgets/tags/tag_widget.dart';
 import 'package:interstellar/src/widgets/video.dart';
 import 'package:interstellar/src/widgets/wrapper.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:simplytranslate/simplytranslate.dart';
 
@@ -56,14 +56,14 @@ enum PostMode {
 enum PostComponent { title, image, info, body, link, flairs }
 
 class ContentItem extends StatefulWidget {
-  const ContentItem({
+  const new({
     required this.originInstance,
     required this.id,
     required this.contentTypeName,
     required this.editDraftResourceId,
     required this.replyDraftResourceId,
     this.title,
-    this.image,
+    this.images,
     this.link,
     this.body,
     this.translation,
@@ -74,6 +74,7 @@ class ContentItem extends StatefulWidget {
     this.poll,
     this.event,
     this.isPreview = false,
+    this.isEmbedded = false,
     this.fullImageSize = false,
     this.showCommunityFirst = false,
     this.read = false,
@@ -131,7 +132,7 @@ class ContentItem extends StatefulWidget {
 
   final int id;
   final String? title;
-  final ImageModel? image;
+  final List<ImageModel>? images;
   final Uri? link;
   final String? body;
   final Translation? translation;
@@ -143,6 +144,7 @@ class ContentItem extends StatefulWidget {
   final EventModel? event;
 
   final bool isPreview;
+  final bool isEmbedded;
   final bool fullImageSize;
   final bool showCommunityFirst;
   final bool read;
@@ -384,7 +386,7 @@ class _ContentItemState extends State<ContentItem> {
             final isThumbnail =
                 !isVideo &&
                 ((constraints.maxWidth > 800 && !widget.fullImageSize) ||
-                    (widget.image?.blurHashWidth ?? 500) <= 800 &&
+                    (widget.images?.first.blurHashWidth ?? 500) <= 800 &&
                         widget.link != null);
             final image = getImage(
               context,
@@ -411,6 +413,7 @@ class _ContentItemState extends State<ContentItem> {
                   video ?? (image == null || isThumbnail ? null : image),
                 PostComponent.info => ContentInfo(
                   user: widget.user,
+                  updateUser: widget.updateUser,
                   isOp: widget.opUserId == widget.user?.id,
                   community: widget.community,
                   showCommunityFirst: widget.showCommunityFirst,
@@ -422,7 +425,9 @@ class _ContentItemState extends State<ContentItem> {
                   createdAt: widget.createdAt,
                   editedAt: widget.editedAt,
                   userTags: _userTags,
-                  menuWidget: widget.title == null ? menuWidget : null,
+                  menuWidget: widget.title == null && !widget.isEmbedded
+                      ? menuWidget
+                      : null,
                 ),
                 PostComponent.body =>
                   (widget.body != null &&
@@ -467,10 +472,9 @@ class _ContentItemState extends State<ContentItem> {
                       index == (components.nonNulls.length - 1)
                       ? component
                       : Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: component,
-                            )
-                            as Widget?,
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: component,
+                        ) as Widget?,
                 )
                 .toList();
 
@@ -595,7 +599,7 @@ class _ContentItemState extends State<ContentItem> {
                             .toList(),
                       ),
                     ),
-                  if (!ac.profile.hideActionButtons)
+                  if (!widget.isEmbedded && !ac.profile.hideActionButtons)
                     ActionButtons(
                       upVotes: widget.upVotes,
                       downVotes: widget.downVotes,
@@ -651,9 +655,15 @@ class _ContentItemState extends State<ContentItem> {
         widget.isNSFW &&
         context.read<AppController>().profile.coverMediaMarkedSensitive;
 
+    // If post body is long and has no whitespace just skip markdown rendering. It gets bogged down parsing it otherwise.
+    final renderAsMarkdown =
+        !widget.isPreview &&
+        !((widget.body?.length ?? 0) > 10000 &&
+            !RegExp(r'\s').hasMatch(widget.body ?? ''));
+
     return widget.translation != null
         // A translation is available
-        ? widget.isPreview
+        ? !renderAsMarkdown
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
@@ -703,7 +713,7 @@ class _ContentItemState extends State<ContentItem> {
                   ],
                 )
         // No translation is available
-        : widget.isPreview
+        : !renderAsMarkdown
         ? Text(widget.body!, maxLines: 4, overflow: TextOverflow.ellipsis)
         : Markdown(widget.body!, widget.originInstance, nsfw: isNSFW);
   }
@@ -714,7 +724,7 @@ class _ContentItemState extends State<ContentItem> {
     bool isThumbnail = false,
     bool compact = false,
   }) {
-    if (widget.image == null) return null;
+    if (widget.images == null) return null;
     final fullImage = !isThumbnail && widget.fullImageSize;
     final imageSize =
         (compact
@@ -729,13 +739,24 @@ class _ContentItemState extends State<ContentItem> {
         widget.isNSFW &&
         context.watch<AppController>().profile.coverMediaMarkedSensitive;
 
-    final image = AdvancedImage(
-      widget.image!,
-      openTitle: imageOpenTitle,
-      fit: fullImage || isThumbnail ? BoxFit.contain : BoxFit.fitWidth,
-      enableBlur: enableBlur,
-      hero: AdvancedImage.getHeroTag(),
-    );
+    Widget image;
+    if (widget.images!.length > 1 && !isThumbnail) {
+      image = ImageGallery(
+        widget.images!,
+        openTitle: imageOpenTitle,
+        fit: fullImage || isThumbnail ? BoxFit.contain : BoxFit.fitWidth,
+        enableBlur: enableBlur,
+        hero: AdvancedImage.getHeroTag(),
+      );
+    } else {
+      image = AdvancedImage(
+        widget.images!.first,
+        openTitle: imageOpenTitle,
+        fit: fullImage || isThumbnail ? BoxFit.contain : BoxFit.fitWidth,
+        enableBlur: enableBlur,
+        hero: AdvancedImage.getHeroTag(),
+      );
+    }
 
     if (fullImage) {
       return image;
@@ -986,9 +1007,8 @@ class _ContentItemState extends State<ContentItem> {
                         Padding(
                           padding: const EdgeInsets.only(left: 8),
                           child: Tooltip(
-                            message: l(
-                              context,
-                            ).commentsX(widget.numComments ?? 0),
+                            message: l(context)
+                                .commentsX(widget.numComments ?? 0),
                             triggerMode: TooltipTriggerMode.tap,
                             child: Row(
                               children: [

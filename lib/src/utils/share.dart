@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:interstellar/src/utils/globals.dart';
 import 'package:interstellar/src/utils/platform/platform.dart';
 import 'package:interstellar/src/utils/utils.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -36,8 +36,12 @@ Future<void> downloadFile(
   String filename, {
   Directory? defaultDir,
 }) async {
-  await downloadFromUri(uri, filename, defaultDir: defaultDir);
-  if (!context.mounted) return;
+  final downloaded = await downloadFromUri(
+    uri,
+    filename,
+    defaultDir: defaultDir,
+  );
+  if (!context.mounted || !downloaded) return;
   scaffoldMessengerKey.currentState?.showSnackBar(
     SnackBar(
       content: Text(l(context).downloaded_file(filename)),

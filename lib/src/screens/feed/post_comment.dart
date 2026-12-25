@@ -1,6 +1,5 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:expandable/expandable.dart';
-import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:interstellar/src/api/bookmark.dart';
 import 'package:interstellar/src/api/notifications.dart';
@@ -16,13 +15,15 @@ import 'package:interstellar/src/widgets/content_item/content_info.dart';
 import 'package:interstellar/src/widgets/content_item/content_item.dart';
 import 'package:interstellar/src/widgets/menus/content_menu.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:simplytranslate/simplytranslate.dart';
 
 class PostComment extends StatefulWidget {
-  const PostComment(
+  const new(
     this.comment,
     this.onUpdate, {
+    this.filterListWarnings,
     this.opUserId,
     this.onClick,
     this.userCanModerate = false,
@@ -32,6 +33,7 @@ class PostComment extends StatefulWidget {
     super.key,
   });
 
+  final Set<String>? filterListWarnings;
   final CommentModel comment;
   final void Function(CommentModel) onUpdate;
   final int? opUserId;
@@ -93,9 +95,10 @@ class _PostCommentState extends State<PostComment> {
         widget.userCanModerate || (widget.comment.canAuthUserModerate ?? false);
 
     final contentItem = ContentItem(
+      filterListWarnings: widget.filterListWarnings,
       originInstance: getNameHost(context, widget.comment.user.name),
       id: widget.comment.id,
-      image: widget.comment.image,
+      images: widget.comment.image == null ? null : [widget.comment.image!],
       body: widget.comment.body ?? '_${l(context).commentDeleted}_',
       translation: _translation,
       lang: widget.comment.lang,
@@ -422,9 +425,7 @@ class _PostCommentState extends State<PostComment> {
                 decoration: BoxDecoration(
                   border: Border(
                     left: BorderSide(
-                      color:
-                          Colors.primaries[widget
-                              .level], //Theme.of(context).colorScheme.outlineVariant,
+                      color: Colors.primaries[widget.level], //Theme.of(context).colorScheme.outlineVariant,
                       width: 2,
                     ),
                   ),

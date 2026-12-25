@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/utils/utils.dart';
 import 'package:interstellar/src/widgets/selection_menu.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum ActionLocation { hide, appBar, fabTap, fabHold, fabMenu }
 
 enum ActionLocationWithTabs { hide, appBar, fabTap, fabHold, fabMenu, tabs }
 
 class ActionItem {
-  const ActionItem({
+  const new({
     required this.name,
     required this.icon,
     this.callback,

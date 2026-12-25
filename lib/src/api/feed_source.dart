@@ -12,7 +12,7 @@ enum FeedView {
     icon: Symbols.view_timeline_rounded,
   );
 
-  const FeedView({
+  new({
     this.software =
         ServerSoftware.mbinFlag |
         ServerSoftware.piefedFlag |
@@ -49,9 +49,10 @@ enum FeedSource {
   user,
   domain,
   feed,
-  topic;
+  topic,
+  tag;
 
-  const FeedSource({this.icon});
+  new({this.icon});
 
   final IconData? icon;
 
@@ -66,6 +67,7 @@ enum FeedSource {
     FeedSource.domain => name.capitalize,
     FeedSource.feed => name.capitalize,
     FeedSource.topic => name.capitalize,
+    FeedSource.tag => name.capitalize,
   };
 }
 
@@ -163,7 +165,7 @@ enum FeedSort {
     icon: Symbols.chat_rounded,
   );
 
-  const FeedSort({
+  new({
     this.software =
         ServerSoftware.mbinFlag |
         ServerSoftware.piefedFlag |

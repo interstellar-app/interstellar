@@ -4,6 +4,7 @@ import 'package:interstellar/src/api/client.dart';
 import 'package:interstellar/src/api/feed_source.dart';
 import 'package:interstellar/src/controller/server.dart';
 import 'package:interstellar/src/models/event.dart';
+import 'package:interstellar/src/models/feed_item.dart';
 import 'package:interstellar/src/models/post.dart';
 import 'package:interstellar/src/utils/models.dart';
 import 'package:interstellar/src/utils/utils.dart';
@@ -31,13 +32,65 @@ const Map<FeedSort, String> lemmyFeedSortMap = {
 };
 
 class APIThreads {
-  APIThreads(this.client);
+  new(this.client);
 
   final ServerClient client;
 
+  Future<FeedPage> listCombined(
+    FeedSource source, {
+    String? sourceId,
+    String? page,
+    FeedSort? sort,
+    bool includeBoosts = false,
+  }) async {
+    if (client.software != ServerSoftware.mbin ||
+        source == FeedSource.tag ||
+        source == FeedSource.domain) {
+      return FeedPage.fromPosts(
+        await list(source, sourceId: sourceId, page: page, sort: sort),
+      );
+    }
+    final path = switch (source) {
+      FeedSource.all || FeedSource.local => '/combined/v2',
+      FeedSource.subscribed => '/combined/v2/subscribed',
+      FeedSource.moderated => '/combined/v2/moderated',
+      FeedSource.favorited => '/combined/v2/favourited',
+      FeedSource.community => '/magazine/${sourceId!}/combined/v2',
+      // FeedSource.user => '/users/${sourceId!}/content',
+      _ => throw Exception('Unsupported Combined feed source'),
+    };
+
+    // Mbin combined/v2 route uses two different cursor values. Interstellar
+    // combines them into one string, separated by a newline.
+    final [currCursor1, currCursor2] = (page ?? '\n').split('\n');
+
+    final response = await client.get(
+      path,
+      queryParams: {
+        'cursor': currCursor1,
+        'cursor2': currCursor2,
+        'sort': mbinGetSort(sort)?.name,
+        'time': mbinGetSortTime(sort),
+        if (source == FeedSource.local) 'federation': 'local',
+        if (includeBoosts) 'includeBoosts': 'true',
+      },
+    );
+    final json = response.bodyJson;
+
+    final paginationJson = json['pagination']! as JsonMap;
+    final nextCursor1 = paginationJson['nextCursor'] as String?;
+    final nextCursor2 = paginationJson['nextCursor2'] as String?;
+
+    final nextPage = nextCursor1 == null && nextCursor2 == null
+        ? null
+        : '$nextCursor1\n$nextCursor2';
+
+    return FeedPage.fromMbinCombined(json, nextPage);
+  }
+
   Future<PostListModel> list(
     FeedSource source, {
-    int? sourceId,
+    String? sourceId,
     String? page,
     FeedSort? sort,
   }) async {
@@ -58,10 +111,12 @@ class APIThreads {
           FeedSource.topic => throw Exception(
             'Topics source not allowed for mbin',
           ),
+          FeedSource.tag => '/tag/${sourceId!}/entries',
         };
         final query = {
           'p': page,
-          'sort': mbinGetSort(sort)?.name,
+          if (source == FeedSource.tag) 'sortBy': mbinGetSort(sort)?.name,
+          if (source != FeedSource.tag) 'sort': mbinGetSort(sort)?.name,
           'time': mbinGetSortTime(sort),
           if (source == FeedSource.local) 'federation': 'local',
         };
@@ -102,7 +157,7 @@ class APIThreads {
             FeedSource.subscribed => {'type_': 'Subscribed'},
             FeedSource.moderated => {'type_': 'ModeratorView'},
             FeedSource.favorited => {'liked_only': 'true'},
-            FeedSource.community => {'community_id': sourceId!.toString()},
+            FeedSource.community => {'community_id': sourceId},
             FeedSource.user => throw UnreachableError(),
             FeedSource.domain => throw Exception(
               'Domain source not allowed for lemmy',
@@ -112,6 +167,9 @@ class APIThreads {
             ),
             FeedSource.topic => throw Exception(
               'Topics source not allowed for lemmy',
+            ),
+            FeedSource.tag => throw Exception(
+              'Tags source not allowed for lemmy',
             ),
           });
 
@@ -131,13 +189,16 @@ class APIThreads {
             FeedSource.subscribed => {'type_': 'Subscribed'},
             FeedSource.moderated => {'type_': 'ModeratorView'},
             FeedSource.favorited => {'liked_only': 'true'},
-            FeedSource.community => {'community_id': sourceId!.toString()},
+            FeedSource.community => {'community_id': sourceId},
             FeedSource.user => {'person_id': sourceId.toString()},
             FeedSource.domain => throw Exception(
               'Domain source not allowed for fromPiefed',
             ),
             FeedSource.feed => {'feed_id': sourceId.toString()},
             FeedSource.topic => {'topic_id': sourceId.toString()},
+            FeedSource.tag => throw Exception(
+              'Tags source not allowed for Piefed',
+            ),
           });
 
         final response = await client.get(path, queryParams: query);
@@ -465,10 +526,10 @@ class APIThreads {
           body: {
             'title': title,
             'community_id': communityId,
-            'url': url,
-            'body': body,
+            'url': ?url,
+            'body': ?body,
             'nsfw': isAdult,
-            'alt_text': alt,
+            'alt_text': ?alt,
             'language_id': await client.languageIdFromCode(lang),
           },
         );

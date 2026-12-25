@@ -1,5 +1,4 @@
 import 'package:auto_route/annotations.dart';
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/api/feed_source.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/models/domain.dart';
@@ -9,11 +8,12 @@ import 'package:interstellar/src/utils/utils.dart';
 import 'package:interstellar/src/widgets/loading_button.dart';
 import 'package:interstellar/src/widgets/subscription_button.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 @RoutePage()
 class DomainScreen extends StatefulWidget {
-  const DomainScreen(this.domainId, {super.key, this.initData, this.onUpdate});
+  const new(this.domainId, {super.key, this.initData, this.onUpdate});
 
   final int domainId;
   final DomainModel? initData;
@@ -51,7 +51,7 @@ class _DomainScreenState extends State<DomainScreen> {
       feed: FeedAggregator.fromSingleSource(
         name: _data?.name ?? '',
         source: FeedSource.domain,
-        sourceId: widget.domainId,
+        sourceId: widget.domainId.toString(),
       ),
       details: _data != null
           ? Padding(

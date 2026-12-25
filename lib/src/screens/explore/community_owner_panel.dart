@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/models/community.dart';
 import 'package:interstellar/src/models/user.dart';
@@ -10,11 +9,12 @@ import 'package:interstellar/src/widgets/markdown/drafts_controller.dart';
 import 'package:interstellar/src/widgets/markdown/markdown_editor.dart';
 import 'package:interstellar/src/widgets/text_editor.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 @RoutePage()
 class CommunityOwnerPanelScreen extends StatefulWidget {
-  const CommunityOwnerPanelScreen({
+  const new({
     @PathParam('communityId') required this.communityId,
     required this.initData,
     required this.onUpdate,
@@ -76,11 +76,7 @@ class _CommunityOwnerPanelScreenState extends State<CommunityOwnerPanelScreen> {
 }
 
 class CommunityOwnerPanelGeneral extends StatefulWidget {
-  const CommunityOwnerPanelGeneral({
-    required this.data,
-    required this.onUpdate,
-    super.key,
-  });
+  const new({required this.data, required this.onUpdate, super.key});
   // Data is null for community creation screen
   final DetailedCommunityModel? data;
   final void Function(DetailedCommunityModel) onUpdate;
@@ -221,11 +217,7 @@ class _CommunityOwnerPanelGeneralState
 }
 
 class CommunityOwnerPanelModerators extends StatefulWidget {
-  const CommunityOwnerPanelModerators({
-    required this.data,
-    required this.onUpdate,
-    super.key,
-  });
+  const new({required this.data, required this.onUpdate, super.key});
   final DetailedCommunityModel data;
   final void Function(DetailedCommunityModel) onUpdate;
 
@@ -319,7 +311,7 @@ class _CommunityOwnerPanelModeratorsState
               IconButton(
                 icon: const Icon(Symbols.delete_outline_rounded),
                 onPressed: () async {
-                  final result = await showDialog<DetailedCommunityModel>(
+                  final result = await showDialog<List<UserModel>>(
                     context: context,
                     builder: (context) => AlertDialog(
                       title: const Text('Remove moderator'),
@@ -357,7 +349,9 @@ class _CommunityOwnerPanelModeratorsState
                     ),
                   );
 
-                  if (result != null) widget.onUpdate(result);
+                  if (result != null) {
+                    widget.onUpdate(widget.data.copyWith(moderators: result));
+                  }
                 },
               ),
             ],
@@ -369,11 +363,7 @@ class _CommunityOwnerPanelModeratorsState
 }
 
 class CommunityOwnerPanelDeletion extends StatefulWidget {
-  const CommunityOwnerPanelDeletion({
-    required this.data,
-    required this.onUpdate,
-    super.key,
-  });
+  const new({required this.data, required this.onUpdate, super.key});
   final DetailedCommunityModel data;
   final void Function(DetailedCommunityModel) onUpdate;
 
@@ -433,7 +423,7 @@ class _CommunityOwnerPanelDeletionState
 }
 
 class CommunityOwnerPanelDeletionDialog extends StatefulWidget {
-  const CommunityOwnerPanelDeletionDialog({required this.data, super.key});
+  const new({required this.data, super.key});
   final DetailedCommunityModel data;
 
   @override

@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:auto_route/auto_route.dart';
+import 'package:extended_image/extended_image.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/controller/database/database.dart';
 import 'package:interstellar/src/controller/router.gr.dart';
@@ -10,13 +10,14 @@ import 'package:interstellar/src/utils/platform/platform.dart';
 import 'package:interstellar/src/utils/utils.dart';
 import 'package:interstellar/src/widgets/list_tile_switch.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 
 @RoutePage()
 class DebugSettingsScreen extends StatelessWidget {
-  const DebugSettingsScreen({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -51,13 +52,12 @@ class DebugSettingsScreen extends StatelessWidget {
                   ),
                 );
 
-                final useBytes = Platform.isAndroid || Platform.isIOS;
                 String? filePath;
                 try {
-                  filePath = await FilePicker.platform.saveFile(
+                  filePath = (await FilePicker.saveFile(
                     fileName: InterstellarDatabase.databaseFilename,
-                    bytes: useBytes ? dbFile.readAsBytesSync() : null,
-                  );
+                    bytes: dbFile.readAsBytesSync(),
+                  ))?.path;
                   if (filePath == null) return;
                 } catch (e) {
                   final dir = await getDownloadsDirectory();
@@ -69,10 +69,6 @@ class DebugSettingsScreen extends StatelessWidget {
                     InterstellarDatabase.databaseFilename,
                   );
                 }
-
-                if (!useBytes) {
-                  dbFile.copy(filePath);
-                }
               },
             ),
             ListTile(
@@ -80,8 +76,8 @@ class DebugSettingsScreen extends StatelessWidget {
               onTap: () async {
                 String? filePath;
                 try {
-                  final result = await FilePicker.platform.pickFiles();
-                  filePath = result?.files.single.path;
+                  final result = await FilePicker.pickFile();
+                  filePath = result?.path;
                 } catch (e) {
                   //
                 }
@@ -135,7 +131,7 @@ class DebugSettingsScreen extends StatelessWidget {
                       if (!context.mounted) return;
                       context.router.pop();
                     },
-                    child: Text(l(context).remove),
+                    child: Text(l(context).clear),
                   ),
                 ],
               ),
@@ -163,7 +159,7 @@ class DebugSettingsScreen extends StatelessWidget {
                       if (!context.mounted) return;
                       context.router.pop();
                     },
-                    child: Text(l(context).remove),
+                    child: Text(l(context).clear),
                   ),
                 ],
               ),
@@ -191,7 +187,7 @@ class DebugSettingsScreen extends StatelessWidget {
                       if (!context.mounted) return;
                       context.router.pop();
                     },
-                    child: Text(l(context).remove),
+                    child: Text(l(context).clear),
                   ),
                 ],
               ),
@@ -216,7 +212,7 @@ class DebugSettingsScreen extends StatelessWidget {
                       if (!context.mounted) return;
                       context.router.pop();
                     },
-                    child: Text(l(context).remove),
+                    child: Text(l(context).clear),
                   ),
                 ],
               ),
@@ -241,7 +237,7 @@ class DebugSettingsScreen extends StatelessWidget {
                       if (!context.mounted) return;
                       context.router.pop();
                     },
-                    child: Text(l(context).remove),
+                    child: Text(l(context).clear),
                   ),
                 ],
               ),
@@ -267,7 +263,7 @@ class DebugSettingsScreen extends StatelessWidget {
                       if (!context.mounted) return;
                       context.router.pop();
                     },
-                    child: Text(l(context).remove),
+                    child: Text(l(context).clear),
                   ),
                 ],
               ),
@@ -292,7 +288,32 @@ class DebugSettingsScreen extends StatelessWidget {
                       if (!context.mounted) return;
                       context.router.pop();
                     },
-                    child: Text(l(context).remove),
+                    child: Text(l(context).clear),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          ListTile(
+            leading: const Icon(Symbols.storage_rounded),
+            title: Text(l(context).settings_debug_clearImageCache),
+            onTap: () => showDialog<void>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: Text(l(context).settings_debug_clearImageCache),
+                actions: [
+                  OutlinedButton(
+                    onPressed: () => context.router.pop(),
+                    child: Text(l(context).cancel),
+                  ),
+                  FilledButton(
+                    onPressed: () async {
+                      await clearDiskCachedImages();
+                      ac.logger.i('Cleared cached images');
+                      if (!context.mounted) return;
+                      context.router.pop();
+                    },
+                    child: Text(l(context).clear),
                   ),
                 ],
               ),

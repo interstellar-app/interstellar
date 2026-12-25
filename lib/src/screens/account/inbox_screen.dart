@@ -1,16 +1,16 @@
 import 'package:auto_route/annotations.dart';
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/screens/account/messages/messages_screen.dart';
 import 'package:interstellar/src/screens/account/notification/notification_badge.dart';
 import 'package:interstellar/src/screens/account/notification/notification_screen.dart';
 import 'package:interstellar/src/utils/utils.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 @RoutePage()
 class InboxScreen extends StatelessWidget {
-  const InboxScreen({super.key, this.placeholder = false});
+  const new({super.key, this.placeholder = false});
 
   // This is so the generated route includes parameters so that a key can be passed.
   final bool placeholder;

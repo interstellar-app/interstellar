@@ -1,7 +1,6 @@
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_localized_locales/flutter_localized_locales.dart';
 import 'package:interstellar/l10n/app_localizations.dart';
 import 'package:interstellar/src/controller/controller.dart';
@@ -15,12 +14,13 @@ import 'package:interstellar/src/utils/globals.dart';
 import 'package:interstellar/src/utils/instances.dart';
 import 'package:interstellar/src/utils/utils.dart';
 import 'package:intl/locale.dart' as intl_locale;
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 final router = AppRouter();
 
 class App extends StatelessWidget {
-  const App({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

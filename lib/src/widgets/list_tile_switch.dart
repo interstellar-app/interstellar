@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ListTileSwitch extends StatelessWidget {
-  const ListTileSwitch({
+  const new({
     required this.value,
     required this.onChanged,
     this.leading,

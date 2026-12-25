@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/api/feed_source.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/controller/feed.dart';
@@ -22,11 +21,12 @@ import 'package:interstellar/src/widgets/markdown/drafts_controller.dart';
 import 'package:interstellar/src/widgets/markdown/markdown_editor.dart';
 import 'package:interstellar/src/widgets/text_editor.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 @RoutePage()
 class FeedSettingsScreen extends StatefulWidget {
-  const FeedSettingsScreen({super.key});
+  const new({super.key});
 
   @override
   State<FeedSettingsScreen> createState() => _FeedSettingsScreenState();
@@ -120,41 +120,43 @@ class _FeedSettingsScreenState extends State<FeedSettingsScreen> {
                     icon: const Icon(Symbols.delete_rounded),
                   ),
                   IconButton(
-                    onPressed: () async {
-                      final feed = ac.feeds[entry.key]!;
+                    onPressed: entry.value.serverFeed
+                        ? null
+                        : () async {
+                            final feed = ac.feeds[entry.key]!;
 
-                      final config = await ConfigShare.create(
-                        type: ConfigShareType.feed,
-                        name: entry.key,
-                        payload: feed.toJson(),
-                      );
+                            final config = await ConfigShare.create(
+                              type: ConfigShareType.feed,
+                              name: entry.key,
+                              payload: feed.toJson(),
+                            );
 
-                      if (!mounted) return;
-                      var communityName = mbinConfigsCommunityName;
-                      if (communityName.endsWith(ac.instanceHost)) {
-                        communityName = communityName.split('@').first;
-                      }
+                            if (!mounted) return;
+                            var communityName = mbinConfigsCommunityName;
+                            if (communityName.endsWith(ac.instanceHost)) {
+                              communityName = communityName.split('@').first;
+                            }
 
-                      DetailedCommunityModel? community;
-                      try {
-                        community = await ac.api.community.getByName(
-                          communityName,
-                        );
-                      } catch (e) {
-                        //
-                      }
+                            DetailedCommunityModel? community;
+                            try {
+                              community = await ac.api.community.getByName(
+                                communityName,
+                              );
+                            } catch (e) {
+                              //
+                            }
 
-                      if (!context.mounted) return;
+                            if (!context.mounted) return;
 
-                      await context.router.push(
-                        CreateRoute(
-                          initTitle: '[Feed] ${entry.key}',
-                          initBody:
-                              'Short description here...\n\n${config.toMarkdown()}',
-                          initCommunity: community,
-                        ),
-                      );
-                    },
+                            await context.router.push(
+                              CreateRoute(
+                                initTitle: '[Feed] ${entry.key}',
+                                initBody:
+                                    'Short description here...\n\n${config.toMarkdown()}',
+                                initCommunity: community,
+                              ),
+                            );
+                          },
                     icon: const Icon(Symbols.share_rounded),
                   ),
                 ],
@@ -267,7 +269,7 @@ void newFeed(BuildContext context) {
 
 @RoutePage()
 class EditFeedScreen extends StatefulWidget {
-  const EditFeedScreen({
+  const new({
     @PathParam('feed') required this.feed,
     this.feedData,
     this.server = false,

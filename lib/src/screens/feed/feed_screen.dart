@@ -1,10 +1,8 @@
 import 'package:auto_route/auto_route.dart';
 import 'package:collection/collection.dart';
 import 'package:expandable/expandable.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
-import 'package:interstellar/src/widgets/markdown/markdown.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:interstellar/src/api/feed_source.dart';
@@ -13,9 +11,11 @@ import 'package:interstellar/src/controller/router.gr.dart';
 import 'package:interstellar/src/controller/server.dart';
 import 'package:interstellar/src/models/community.dart';
 import 'package:interstellar/src/models/feed.dart';
+import 'package:interstellar/src/models/feed_item.dart';
 import 'package:interstellar/src/models/post.dart';
 import 'package:interstellar/src/screens/feed/feed_agregator.dart';
 import 'package:interstellar/src/screens/feed/nav_drawer.dart';
+import 'package:interstellar/src/screens/feed/post_comment.dart';
 import 'package:interstellar/src/screens/feed/post_item.dart';
 import 'package:interstellar/src/screens/feed/post_page.dart';
 import 'package:interstellar/src/utils/breakpoints.dart';
@@ -26,6 +26,7 @@ import 'package:interstellar/src/widgets/avatar.dart';
 import 'package:interstellar/src/widgets/error_page.dart';
 import 'package:interstellar/src/widgets/floating_menu.dart';
 import 'package:interstellar/src/widgets/hide_on_scroll.dart';
+import 'package:interstellar/src/widgets/markdown/markdown.dart';
 import 'package:interstellar/src/widgets/menus/feed_menu.dart';
 import 'package:interstellar/src/widgets/paging.dart';
 import 'package:interstellar/src/widgets/scaffold.dart';
@@ -34,11 +35,12 @@ import 'package:interstellar/src/widgets/subordinate_scroll.dart';
 import 'package:interstellar/src/widgets/subscription_button.dart';
 import 'package:interstellar/src/widgets/wrapper.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
 class FeedDetails extends StatefulWidget {
-  const FeedDetails({required this.feed, super.key, this.onUpdate});
+  const new({required this.feed, super.key, this.onUpdate});
 
   final FeedModel feed;
   final void Function(FeedModel)? onUpdate;
@@ -177,13 +179,12 @@ class _FeedDetails extends State<FeedDetails> {
 
 @RoutePage()
 class HomeScreen extends FeedScreen {
-  const HomeScreen({super.key, super.scrollController})
-    : super(feedName: 'home');
+  const new({super.key, super.scrollController}) : super(feedName: 'home');
 }
 
 @RoutePage()
 class FeedScreen extends StatefulWidget {
-  const FeedScreen({
+  const new({
     @PathParam('feedName') required this.feedName,
     super.key,
     this.feed,
@@ -426,9 +427,8 @@ class _FeedScreenState extends State<FeedScreen> {
                 ac.profile.feedActionSetFilter.name,
               ),
         () async {
-          final newFilter = await feedFilterSelect(
-            context,
-          ).askSelection(context, _filter);
+          final newFilter = await feedFilterSelect(context)
+              .askSelection(context, _filter);
 
           if (newFilter != null && newFilter != _filter) {
             setState(() {
@@ -444,9 +444,8 @@ class _FeedScreenState extends State<FeedScreen> {
           ac.profile.feedActionSetSort.name,
         ),
         () async {
-          final newSort = await feedSortSelect(
-            context,
-          ).askSelection(context, _sort);
+          final newSort = await feedSortSelect(context)
+              .askSelection(context, _sort);
 
           if (newSort != null && newSort != _sort) {
             setState(() {
@@ -465,9 +464,8 @@ class _FeedScreenState extends State<FeedScreen> {
                 ac.profile.feedActionSetView.name,
               ),
         () async {
-          final newMode = await feedViewSelect(
-            context,
-          ).askSelection(context, _view);
+          final newMode = await feedViewSelect(context)
+              .askSelection(context, _view);
 
           if (newMode != null && newMode != _view) {
             setState(() {
@@ -481,20 +479,16 @@ class _FeedScreenState extends State<FeedScreen> {
           key.currentState?.refresh();
         }
       }),
-      feedActionBackToTop(context).withProps(
-        ac.profile.feedActionBackToTop,
-        () {
-          for (final key in _feedKeyList) {
-            key.currentState?.backToTop();
-          }
-        },
-      ),
-      feedActionExpandFab(context).withProps(
-        ac.profile.feedActionExpandFab,
-        () {
-          _fabKey.currentState?.toggle();
-        },
-      ),
+      feedActionBackToTop(context)
+          .withProps(ac.profile.feedActionBackToTop, () {
+            for (final key in _feedKeyList) {
+              key.currentState?.backToTop();
+            }
+          }),
+      feedActionExpandFab(context)
+          .withProps(ac.profile.feedActionExpandFab, () {
+            _fabKey.currentState?.toggle();
+          }),
       if (_hideReadPosts)
         feedActionShowReadPosts(context).withProps(
           ac.profile.feedActionHideReadPosts,
@@ -587,9 +581,8 @@ class _FeedScreenState extends State<FeedScreen> {
                   : feedViewSelect(context).getOption(_view).value;
               final currentFeedSortOption =
                   tabsAction?.name == feedActionSetSort(context).name
-                  ? ac.profile.feedSortOrder[DefaultTabController.of(
-                      context,
-                    ).index]
+                  ? ac.profile.feedSortOrder[DefaultTabController.of(context)
+                        .index]
                   : feedSortSelect(context).getOption(sort).value;
               return [
                 SliverAppBar(
@@ -793,7 +786,7 @@ SelectionMenu<FeedSource> feedFilterSelect(BuildContext context) =>
     );
 
 class FeedScreenBody extends StatefulWidget {
-  const FeedScreenBody({
+  const new({
     required this.feed,
     required this.sort,
     required this.view,
@@ -818,10 +811,10 @@ class FeedScreenBody extends StatefulWidget {
 class _FeedScreenBodyState extends State<FeedScreenBody>
     with AutomaticKeepAliveClientMixin<FeedScreenBody> {
   late final _pagingController =
-      AdvancedPagingController<String, PostModel, (PostType, int)>(
+      AdvancedPagingController<String, FeedItem, FeedItemKey>(
         logger: context.read<AppController>().logger,
         firstPageKey: '',
-        getItemId: (item) => (item.type, item.id),
+        getItemId: (item) => item.key,
         fetchPage: (pageKey) async {
           if (pageKey.isEmpty) _filterListWarnings.clear();
 
@@ -834,7 +827,7 @@ class _FeedScreenBodyState extends State<FeedScreenBody>
             (newItems, nextPageKey) = await _tryFetchPage(nextPageKey);
             emptyPageCount++;
           }
-          if (!mounted) return (<PostModel>[], null);
+          if (!mounted) return (<FeedItem>[], null);
           setState(() {
             _lastPageFilteredOut = newItems.isEmpty && nextPageKey != null;
           });
@@ -846,7 +839,7 @@ class _FeedScreenBodyState extends State<FeedScreenBody>
 
   // Map of postId to FilterList names for posts that match lists that are marked as warnings.
   // If a post matches any FilterList that is not shown with warning, then the post is not shown at all.
-  final Map<(PostType, int), Set<String>> _filterListWarnings = {};
+  final Map<FeedItemKey, Set<String>> _filterListWarnings = {};
 
   int _lastVisibleIndex = 0;
   final _markAsReadDebounce = Debouncer(
@@ -878,8 +871,8 @@ class _FeedScreenBodyState extends State<FeedScreenBody>
   @override
   bool get wantKeepAlive => true;
 
-  Future<(List<PostModel>, String?)> _tryFetchPage(String pageKey) async {
-    if (!mounted) return (<PostModel>[], null);
+  Future<(List<FeedItem>, String?)> _tryFetchPage(String pageKey) async {
+    if (!mounted) return (<FeedItem>[], null);
     final ac = context.read<AppController>();
 
     final page = await _aggregator.fetchPage(
@@ -903,13 +896,11 @@ class _FeedScreenBodyState extends State<FeedScreenBody>
           if ((post.title != null && filterList.hasMatch(post.title!)) ||
               (post.body != null && filterList.hasMatch(post.body!))) {
             if (filterList.showWithWarning) {
-              if (!_filterListWarnings.containsKey((post.type, post.id))) {
-                _filterListWarnings[(post.type, post.id)] = {};
+              if (!_filterListWarnings.containsKey(post.key)) {
+                _filterListWarnings[post.key] = {};
               }
 
-              _filterListWarnings[(post.type, post.id)]!.add(
-                filterListEntry.key,
-              );
+              _filterListWarnings[post.key]!.add(filterListEntry.key);
             } else {
               return false;
             }
@@ -978,7 +969,7 @@ class _FeedScreenBodyState extends State<FeedScreenBody>
             builder: (context, state, fetchNextPage) => PagedSliverList(
               state: state,
               fetchNextPage: fetchNextPage,
-              builderDelegate: PagedChildBuilderDelegate<PostModel>(
+              builderDelegate: PagedChildBuilderDelegate<FeedItem>(
                 firstPageErrorIndicatorBuilder: (context) =>
                     FirstPageErrorIndicator(
                       error: _pagingController.value.error,
@@ -997,19 +988,47 @@ class _FeedScreenBodyState extends State<FeedScreenBody>
                     ? (context) =>
                           NoItemsFoundIndicator(onTryAgain: fetchNextPage)
                     : null,
-                itemBuilder: (context, item, index) {
+                itemBuilder: (context, feedItem, index) {
+                  final item = feedItem.post;
+                  if (item == null) {
+                    final comment = feedItem.comment!;
+                    return Padding(
+                      key: ValueKey(feedItem.key),
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                      child: PostComment(
+                        comment,
+                        (updated) => _pagingController.updateItem(
+                          feedItem,
+                          FeedItem.comment(updated),
+                        ),
+                        showChildren: false,
+                        userCanModerate: widget.userCanModerate,
+                        filterListWarnings: _filterListWarnings[feedItem.key],
+                        onClick: () => context.router.push(
+                          PostCommentRoute(
+                            postType: comment.postType,
+                            commentId: comment.id,
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+
                   void onPostTap() {
                     pushPostPage(
                       context,
                       communityName: item.community.name,
                       initData: item,
                       userCanModerate: widget.userCanModerate,
-                      onUpdate: (newValue) =>
-                          _pagingController.updateItem(item, newValue),
+                      onUpdate: (newValue) => _pagingController.updateItem(
+                        feedItem,
+                        FeedItem.post(newValue),
+                      ),
                     );
                   }
 
                   return Wrapper(
+                    key: ValueKey(feedItem.key),
                     shouldWrap:
                         (ac.profile.markThreadsReadOnScroll &&
                             widget.view == FeedView.threads) ||
@@ -1017,7 +1036,7 @@ class _FeedScreenBodyState extends State<FeedScreenBody>
                             widget.view == FeedView.microblog),
                     parentBuilder: (child) {
                       return VisibilityDetector(
-                        key: Key(item.id.toString()),
+                        key: ValueKey(feedItem.key),
                         onVisibilityChanged: (VisibilityInfo info) {
                           if (index <= _lastVisibleIndex &&
                               info.visibleFraction == 0 &&
@@ -1028,7 +1047,8 @@ class _FeedScreenBodyState extends State<FeedScreenBody>
 
                               final readPosts = <PostModel>[];
                               for (var i = index; i >= 0; i--) {
-                                final post = items[i];
+                                final post = items[i].post;
+                                if (post == null) continue;
                                 if (post.read || readPosts.contains(post)) {
                                   continue;
                                 }
@@ -1040,14 +1060,16 @@ class _FeedScreenBodyState extends State<FeedScreenBody>
                                   true,
                                 );
 
-                                _pagingController.mapItems(
-                                  (oldItem) => postsMarkedAsRead.firstWhere(
-                                    (newItem) =>
-                                        (oldItem.type, oldItem.id) ==
-                                        (newItem.type, newItem.id),
-                                    orElse: () => oldItem,
-                                  ),
-                                );
+                                _pagingController.mapItems((oldItem) {
+                                  if (oldItem.post == null) return oldItem;
+                                  final updated = postsMarkedAsRead.firstWhere(
+                                    (p) =>
+                                        (p.type, p.id) ==
+                                        (oldItem.type, oldItem.id),
+                                    orElse: () => oldItem.post!,
+                                  );
+                                  return FeedItem.post(updated);
+                                });
                               }
                             });
                           }
@@ -1063,8 +1085,10 @@ class _FeedScreenBodyState extends State<FeedScreenBody>
                     },
                     child: PostItem(
                       item,
-                      (newValue) =>
-                          _pagingController.updateItem(item, newValue),
+                      (newValue) => _pagingController.updateItem(
+                        feedItem,
+                        FeedItem.post(newValue),
+                      ),
                       onTap: onPostTap,
                       isPreview: true,
                       onReply: whenLoggedIn(context, (
@@ -1082,8 +1106,7 @@ class _FeedScreenBodyState extends State<FeedScreenBody>
                           alt: alt,
                         );
                       }),
-                      filterListWarnings:
-                          _filterListWarnings[(item.type, item.id)],
+                      filterListWarnings: _filterListWarnings[feedItem.key],
                       userCanModerate: widget.userCanModerate,
                       isTopLevel: true,
                     ),

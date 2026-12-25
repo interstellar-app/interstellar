@@ -1,5 +1,3 @@
-import 'package:http/http.dart' as http;
-import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:interstellar/src/api/client.dart';
 import 'package:interstellar/src/api/feed_source.dart';
@@ -7,13 +5,13 @@ import 'package:interstellar/src/models/post.dart';
 import 'package:interstellar/src/utils/utils.dart';
 
 class MbinAPIMicroblogs {
-  MbinAPIMicroblogs(this.client);
+  new(this.client);
 
   final ServerClient client;
 
   Future<PostListModel> list(
     FeedSource source, {
-    int? sourceId,
+    String? sourceId,
     String? page,
     FeedSort? sort,
   }) async {
@@ -30,11 +28,13 @@ class MbinAPIMicroblogs {
       ),
       FeedSource.feed => throw Exception('Feeds source not allowed for mbin'),
       FeedSource.topic => throw Exception('Topics source not allowed for mbin'),
+      FeedSource.tag => '/tag/${sourceId!}/posts',
     };
 
     final query = {
       'p': page,
-      'sort': mbinGetSort(sort)?.name,
+      if (source == FeedSource.tag) 'sortBy': mbinGetSort(sort)?.name,
+      if (source != FeedSource.tag) 'sort': mbinGetSort(sort)?.name,
       'time': mbinGetSortTime(sort),
       if (source == FeedSource.local) 'federation': 'local',
     };

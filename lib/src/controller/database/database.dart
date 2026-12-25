@@ -9,7 +9,6 @@ import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' show ThemeMode;
 import 'package:interstellar/src/api/comments.dart';
 import 'package:interstellar/src/api/feed_source.dart';
 import 'package:interstellar/src/api/images.dart';
@@ -23,6 +22,7 @@ import 'package:interstellar/src/utils/utils.dart';
 import 'package:interstellar/src/widgets/actions.dart';
 import 'package:interstellar/src/widgets/content_item/content_item.dart';
 import 'package:interstellar/src/widgets/open_webpage.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:oauth2/oauth2.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
@@ -41,7 +41,7 @@ const defaultAccount = '@$defaultInstance';
 
 class CredentialsConverter extends TypeConverter<Credentials, String>
     with JsonTypeConverter2<Credentials, String, String> {
-  const CredentialsConverter();
+  const new();
 
   @override
   Credentials fromSql(String fromDb) {
@@ -139,7 +139,7 @@ class ReadPostCache extends Table {
 }
 
 class FilterListConverter extends TypeConverter<Set<String>, String> {
-  const FilterListConverter();
+  const new();
 
   @override
   Set<String> fromSql(String fromDb) {
@@ -167,7 +167,7 @@ class FilterLists extends Table {
 }
 
 class StringListConverter extends TypeConverter<List<String>, String> {
-  const StringListConverter();
+  const new();
 
   @override
   List<String> fromSql(String fromDb) {
@@ -182,7 +182,7 @@ class StringListConverter extends TypeConverter<List<String>, String> {
 
 class FilterListActivationConverter
     extends TypeConverter<Map<String, bool>, String> {
-  const FilterListActivationConverter();
+  const new();
 
   @override
   Map<String, bool> fromSql(String fromDb) {
@@ -201,7 +201,7 @@ class FilterListActivationConverter
 
 class PostComponentConverter
     extends TypeConverter<List<PostComponent>, String> {
-  const PostComponentConverter();
+  const new();
 
   @override
   List<PostComponent> fromSql(String fromDb) {
@@ -217,7 +217,7 @@ class PostComponentConverter
 }
 
 class FeedViewListConverter extends TypeConverter<List<FeedView>, String> {
-  const FeedViewListConverter();
+  const new();
 
   @override
   List<FeedView> fromSql(String fromDb) {
@@ -233,7 +233,7 @@ class FeedViewListConverter extends TypeConverter<List<FeedView>, String> {
 }
 
 class FeedSourceListConverter extends TypeConverter<List<FeedSource>, String> {
-  const FeedSourceListConverter();
+  const new();
 
   @override
   List<FeedSource> fromSql(String fromDb) {
@@ -249,7 +249,7 @@ class FeedSourceListConverter extends TypeConverter<List<FeedSource>, String> {
 }
 
 class FeedSortListConverter extends TypeConverter<List<FeedSort>, String> {
-  const FeedSortListConverter();
+  const new();
 
   @override
   List<FeedSort> fromSql(String fromDb) {
@@ -296,6 +296,7 @@ class Profiles extends Table {
   TextColumn get colorScheme => textEnum<FlexScheme>().nullable()();
   BoolColumn get enableTrueBlack => boolean().nullable()();
   TextColumn get postMode => textEnum<PostMode>().nullable()();
+  BoolColumn get splitVotes => boolean().nullable()();
   BoolColumn get hideActionButtons => boolean().nullable()();
   BoolColumn get hideFeedUIOnScroll => boolean().nullable()();
   RealColumn get globalTextScale => real().nullable()();
@@ -404,7 +405,7 @@ class Drafts extends Table {
 }
 
 class ColorConverter extends TypeConverter<Color, int> {
-  const ColorConverter();
+  const new();
 
   @override
   Color fromSql(int fromDb) {
@@ -420,16 +421,10 @@ class ColorConverter extends TypeConverter<Color, int> {
 class Tags extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get tag => text().unique().withLength(min: 1)();
-  IntColumn get backgroundColor => integer()
-      .map(const ColorConverter())
-      .clientDefault(
-        () => const Color.from(alpha: 1, red: 1, green: 1, blue: 1).value32bit,
-      )();
-  IntColumn get textColor => integer()
-      .map(const ColorConverter())
-      .clientDefault(
-        () => const Color.from(alpha: 1, red: 0, green: 0, blue: 0).value32bit,
-      )();
+  IntColumn get backgroundColor =>
+      integer().map(const ColorConverter()).clientDefault(() => 0xFFFFFFFF)();
+  IntColumn get textColor =>
+      integer().map(const ColorConverter()).clientDefault(() => 0xFF000000)();
 }
 
 class UserTags extends Table {
@@ -459,11 +454,10 @@ class UserTags extends Table {
   ],
 )
 class InterstellarDatabase extends _$InterstellarDatabase {
-  InterstellarDatabase([QueryExecutor? executor])
-    : super(executor ?? _openConnection());
+  new([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration {
@@ -508,6 +502,9 @@ class InterstellarDatabase extends _$InterstellarDatabase {
             schema.miscCache,
             schema.miscCache.unifiedpushDistributorAck,
           );
+        },
+        from3To4: (m, schema) async {
+          m.addColumn(schema.profiles, schema.profiles.splitVotes);
         },
       ),
     );
@@ -627,9 +624,8 @@ Future<bool> migrateDatabase() async {
   }
 
   final feeds = Map.fromEntries(
-    (await feedStore.find(
-      db,
-    )).map((record) => MapEntry(record.key, Feed.fromJson(record.value))),
+    (await feedStore.find(db))
+        .map((record) => MapEntry(record.key, Feed.fromJson(record.value))),
   );
   await database.transaction(() async {
     for (final entry in feeds.entries) {
@@ -698,9 +694,8 @@ Future<bool> migrateDatabase() async {
     }
   });
 
-  final drafts = (await draftsStore.find(
-    db,
-  )).map((d) => Draft.fromJson({...d.value, 'id': d.key}));
+  final drafts = (await draftsStore.find(db))
+      .map((d) => Draft.fromJson({...d.value, 'id': d.key}));
   for (final entry in drafts) {
     await database.into(database.drafts).insertOnConflictUpdate(entry);
   }

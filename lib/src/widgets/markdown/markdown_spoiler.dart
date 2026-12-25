@@ -1,10 +1,10 @@
 import 'package:expandable/expandable.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_markdown/flutter_markdown.dart' as mdf;
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart' as mdf;
 import 'package:interstellar/src/utils/utils.dart';
 import 'package:interstellar/src/widgets/markdown/markdown.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SpoilerMarkdownSyntax extends md.BlockSyntax {
   @override
@@ -40,7 +40,7 @@ class SpoilerMarkdownSyntax extends md.BlockSyntax {
 }
 
 class SpoilerMarkdownBuilder extends mdf.MarkdownElementBuilder {
-  SpoilerMarkdownBuilder({required this.originInstance});
+  new({required this.originInstance});
 
   final String originInstance;
 
@@ -60,12 +60,7 @@ class SpoilerMarkdownBuilder extends mdf.MarkdownElementBuilder {
 }
 
 class SpoilerWidget extends StatefulWidget {
-  const SpoilerWidget({
-    required this.originInstance,
-    super.key,
-    this.title,
-    this.body,
-  });
+  const new({required this.originInstance, super.key, this.title, this.body});
 
   final String originInstance;
 

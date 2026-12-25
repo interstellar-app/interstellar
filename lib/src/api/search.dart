@@ -11,7 +11,7 @@ import 'package:interstellar/src/screens/explore/explore_screen.dart';
 import 'package:interstellar/src/utils/utils.dart';
 
 class APISearch {
-  APISearch(this.client);
+  new(this.client);
 
   final ServerClient client;
 

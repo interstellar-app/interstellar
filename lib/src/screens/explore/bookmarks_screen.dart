@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/controller/router.gr.dart';
 import 'package:interstellar/src/controller/server.dart';
@@ -13,11 +12,12 @@ import 'package:interstellar/src/utils/utils.dart';
 import 'package:interstellar/src/widgets/loading_button.dart';
 import 'package:interstellar/src/widgets/paging.dart';
 import 'package:interstellar/src/widgets/text_editor.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 @RoutePage()
 class BookmarkListScreen extends StatefulWidget {
-  const BookmarkListScreen({super.key});
+  const new({super.key});
 
   @override
   State<BookmarkListScreen> createState() => _BookmarkListScreenState();
@@ -153,10 +153,7 @@ class _BookmarkListScreenState extends State<BookmarkListScreen> {
 
 @RoutePage()
 class BookmarksScreen extends StatefulWidget {
-  const BookmarksScreen({
-    super.key,
-    @PathParam('bookmarkList') this.bookmarkList,
-  });
+  const new({super.key, @PathParam('bookmarkList') this.bookmarkList});
 
   final String? bookmarkList;
 

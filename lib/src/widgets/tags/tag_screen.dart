@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/controller/database/database.dart';
 import 'package:interstellar/src/controller/router.gr.dart';
@@ -10,10 +9,11 @@ import 'package:interstellar/src/widgets/loading_button.dart';
 import 'package:interstellar/src/widgets/tags/tag_widget.dart';
 import 'package:interstellar/src/widgets/wrapper.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class TagsList extends StatefulWidget {
-  const TagsList({
+  const new({
     super.key,
     this.activeTags,
     this.availableTags,
@@ -182,7 +182,7 @@ class _TagsListState extends State<TagsList> {
 
 @RoutePage()
 class TagUsersScreen extends StatefulWidget {
-  const TagUsersScreen(this.tag, {super.key});
+  const new(this.tag, {super.key});
 
   final Tag tag;
 
@@ -261,7 +261,7 @@ class TagUsersScreenState extends State<TagUsersScreen> {
 }
 
 class TagsFloatingButton extends StatelessWidget {
-  const TagsFloatingButton({required this.onUpdate, super.key});
+  const new({required this.onUpdate, super.key});
 
   final void Function(Tag) onUpdate;
 
@@ -335,7 +335,7 @@ class TagsFloatingButton extends StatelessWidget {
 
 @RoutePage()
 class TagsScreen extends StatefulWidget {
-  const TagsScreen({super.key});
+  const new({super.key});
 
   @override
   State<TagsScreen> createState() => _TagsScreenState();

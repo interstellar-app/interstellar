@@ -1,6 +1,5 @@
 import 'package:drift/drift.dart' show Expression, Insertable, Value;
 import 'package:flex_color_scheme/flex_color_scheme.dart';
-import 'package:flutter/material.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:interstellar/src/api/comments.dart';
 import 'package:interstellar/src/api/feed_source.dart';
@@ -12,6 +11,7 @@ import 'package:interstellar/src/widgets/actions.dart'
     show ActionLocation, ActionLocationWithTabs, SwipeAction;
 import 'package:interstellar/src/widgets/content_item/content_item.dart';
 import 'package:interstellar/src/widgets/open_webpage.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'profile.freezed.dart';
 part 'profile.g.dart';
@@ -22,7 +22,7 @@ enum OpenLinksIn { inAppBrowser, externalBrowser }
 @freezed
 abstract class ProfileRequired with _$ProfileRequired {
   @JsonSerializable(explicitToJson: true, includeIfNull: false)
-  const factory ProfileRequired({
+  const factory({
     // If the autoSwitchAccount key is ever changed, be sure to update the AppController code that removes accounts, which references this key.
     required String? autoSwitchAccount,
     // Behavior settings
@@ -47,6 +47,7 @@ abstract class ProfileRequired with _$ProfileRequired {
     required FlexScheme colorScheme,
     required bool enableTrueBlack,
     required PostMode postMode,
+    required bool splitVotes,
     required bool hideActionButtons,
     required bool hideFeedUIOnScroll,
     required double globalTextScale,
@@ -88,14 +89,11 @@ abstract class ProfileRequired with _$ProfileRequired {
     required Map<String, bool> filterLists,
     required bool showErrors,
   }) = _ProfileRequired;
-  const ProfileRequired._();
+  const new _();
 
-  factory ProfileRequired.fromJson(JsonMap json) =>
-      _$ProfileRequiredFromJson(json);
+  factory fromJson(JsonMap json) => _$ProfileRequiredFromJson(json);
 
-  factory ProfileRequired.fromOptional(
-    ProfileOptional? profile,
-  ) => ProfileRequired(
+  factory fromOptional(ProfileOptional? profile) => ProfileRequired(
     autoSwitchAccount: profile?.autoSwitchAccount,
     defaultCreateLanguage:
         profile?.defaultCreateLanguage ?? defaultProfile.defaultCreateLanguage,
@@ -130,6 +128,7 @@ abstract class ProfileRequired with _$ProfileRequired {
     colorScheme: profile?.colorScheme ?? defaultProfile.colorScheme,
     enableTrueBlack: profile?.enableTrueBlack ?? defaultProfile.enableTrueBlack,
     postMode: profile?.postMode ?? defaultProfile.postMode,
+    splitVotes: profile?.splitVotes ?? defaultProfile.splitVotes,
     hideActionButtons:
         profile?.hideActionButtons ?? defaultProfile.hideActionButtons,
     hideFeedUIOnScroll:
@@ -227,6 +226,7 @@ abstract class ProfileRequired with _$ProfileRequired {
     colorScheme: FlexScheme.custom,
     enableTrueBlack: false,
     postMode: PostMode.card,
+    splitVotes: false,
     hideActionButtons: false,
     hideFeedUIOnScroll: false,
     globalTextScale: 1,
@@ -284,7 +284,7 @@ abstract class ProfileOptional
     with _$ProfileOptional
     implements Insertable<ProfileOptional> {
   @JsonSerializable(explicitToJson: true, includeIfNull: false)
-  const factory ProfileOptional({
+  const factory({
     required String name,
     required String? autoSwitchAccount,
     // Behavior settings
@@ -309,6 +309,7 @@ abstract class ProfileOptional
     required FlexScheme? colorScheme,
     required bool? enableTrueBlack,
     required PostMode? postMode,
+    required bool? splitVotes,
     required bool? hideActionButtons,
     required bool? hideFeedUIOnScroll,
     required double? globalTextScale,
@@ -349,10 +350,9 @@ abstract class ProfileOptional
     required Map<String, bool>? filterLists,
     required bool? showErrors,
   }) = _ProfileOptional;
-  const ProfileOptional._();
+  const new _();
 
-  factory ProfileOptional.fromJson(JsonMap json) =>
-      _$ProfileOptionalFromJson(json);
+  factory fromJson(JsonMap json) => _$ProfileOptionalFromJson(json);
 
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -381,6 +381,7 @@ abstract class ProfileOptional
       colorScheme: Value(colorScheme),
       enableTrueBlack: Value(enableTrueBlack),
       postMode: Value(postMode),
+      splitVotes: Value(splitVotes),
       hideActionButtons: Value(hideActionButtons),
       hideFeedUIOnScroll: Value(hideFeedUIOnScroll),
       globalTextScale: Value(globalTextScale),
@@ -446,6 +447,7 @@ abstract class ProfileOptional
     colorScheme: null,
     enableTrueBlack: null,
     postMode: null,
+    splitVotes: null,
     hideActionButtons: null,
     hideFeedUIOnScroll: null,
     globalTextScale: null,
@@ -514,6 +516,7 @@ abstract class ProfileOptional
       colorScheme: other.colorScheme ?? colorScheme,
       enableTrueBlack: other.enableTrueBlack ?? enableTrueBlack,
       postMode: other.postMode ?? postMode,
+      splitVotes: other.splitVotes ?? splitVotes,
       hideActionButtons: other.hideActionButtons ?? hideActionButtons,
       hideFeedUIOnScroll: other.hideFeedUIOnScroll ?? hideFeedUIOnScroll,
       globalTextScale: other.globalTextScale ?? globalTextScale,
@@ -615,7 +618,7 @@ Object? _parseFeedDefaultCombinedSort(Map<dynamic, dynamic> json, String name) {
 }
 
 class FeedViewConverter implements JsonConverter<FeedView, String> {
-  const FeedViewConverter();
+  const new();
 
   @override
   FeedView fromJson(String json) {

@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
 import 'package:interstellar/src/controller/controller.dart';
 import 'package:interstellar/src/controller/router.gr.dart';
 import 'package:interstellar/src/controller/server.dart';
@@ -13,10 +12,11 @@ import 'package:interstellar/src/widgets/avatar.dart';
 import 'package:interstellar/src/widgets/loading_list_tile.dart';
 import 'package:interstellar/src/widgets/settings_header.dart';
 import 'package:interstellar/src/widgets/star_button.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class NavDrawPersistentState {
-  const NavDrawPersistentState({
+  const new({
     this.fetchTime = 0,
     this.initExpandedStars = false,
     this.initExpandedFeeds = false,
@@ -78,9 +78,8 @@ Future<NavDrawPersistentState> fetchNavDrawerState(AppController ac) async {
       filter: ExploreFilter.subscribed,
     )).items;
     if (ac.serverSoftware == ServerSoftware.mbin) {
-      subbedUsers = (await ac.api.users.list(
-        filter: ExploreFilter.subscribed,
-      )).items;
+      subbedUsers = (await ac.api.users.list(filter: ExploreFilter.subscribed))
+          .items;
       subbedDomains = (await ac.api.domains.list(
         filter: ExploreFilter.subscribed,
       )).items;
@@ -101,7 +100,7 @@ Future<NavDrawPersistentState> fetchNavDrawerState(AppController ac) async {
 }
 
 class NavDrawer extends StatefulWidget {
-  const NavDrawer({super.key, this.drawerState, this.updateState});
+  const new({super.key, this.drawerState, this.updateState});
 
   final NavDrawPersistentState? drawerState;
   final Future<void> Function(NavDrawPersistentState?)? updateState;

@@ -1,5 +1,4 @@
 import 'package:auto_route/auto_route.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:interstellar/src/api/comments.dart';
 import 'package:interstellar/src/api/feed_source.dart';
@@ -32,13 +31,14 @@ import 'package:interstellar/src/widgets/tags/tag_widget.dart';
 import 'package:interstellar/src/widgets/user_status_icons.dart';
 import 'package:interstellar/src/widgets/wrapper.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 enum UserFeedType { thread, microblog, comment, reply, follower, following }
 
 @RoutePage()
 class UserScreen extends StatefulWidget {
-  const UserScreen({
+  const new({
     @PathParam('username') required this.username,
     this.userId,
     super.key,
@@ -154,9 +154,8 @@ class _UserScreenState extends State<UserScreen> {
                 ],
               ),
               onPressed: () async {
-                final newSort = await feedSortSelect(
-                  context,
-                ).askSelection(context, _sort);
+                final newSort = await feedSortSelect(context)
+                    .askSelection(context, _sort);
 
                 if (newSort != null && newSort != _sort) {
                   setState(() {
@@ -201,9 +200,8 @@ class _UserScreenState extends State<UserScreen> {
                             user.avatar,
                             radius: 36,
                             borderRadius: 4,
-                            backgroundColor: Theme.of(
-                              context,
-                            ).scaffoldBackgroundColor,
+                            backgroundColor: Theme.of(context)
+                                .scaffoldBackgroundColor,
                           ),
                         ),
                         Positioned(
@@ -265,9 +263,9 @@ class _UserScreenState extends State<UserScreen> {
                                       style: ButtonStyle(
                                         foregroundColor: WidgetStatePropertyAll(
                                           user.isBlockedByUser ?? false
-                                              ? Theme.of(
-                                                  context,
-                                                ).colorScheme.error
+                                              ? Theme.of(context)
+                                                    .colorScheme
+                                                    .error
                                               : Theme.of(context).disabledColor,
                                         ),
                                       ),
@@ -504,7 +502,7 @@ class _UserScreenState extends State<UserScreen> {
 }
 
 class UserScreenBody extends StatefulWidget {
-  const UserScreenBody({
+  const new({
     required this.mode,
     required this.sort,
     super.key,
@@ -542,13 +540,13 @@ class _UserScreenBodyState extends State<UserScreenBody>
       final newPage = await (switch (widget.mode) {
         UserFeedType.thread => ac.api.threads.list(
           FeedSource.user,
-          sourceId: widget.data!.id,
+          sourceId: widget.data!.id.toString(),
           page: nullIfEmpty(pageKey),
           sort: widget.sort,
         ),
         UserFeedType.microblog => ac.api.microblogs.list(
           FeedSource.user,
-          sourceId: widget.data!.id,
+          sourceId: widget.data!.id.toString(),
           page: nullIfEmpty(pageKey),
           sort: widget.sort,
         ),
