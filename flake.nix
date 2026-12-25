@@ -22,6 +22,8 @@
         devShells.default = mkShell {
           nativeBuildInputs = [
             pkg-config
+            # Used in scripts/fetch_instances.sh
+            jq
           ];
           buildInputs = [
             flutter350

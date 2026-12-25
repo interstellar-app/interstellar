@@ -1,6 +1,5 @@
-#!/bin/sh
-
-set -eux
+#!/usr/bin/env bash
+set -euo pipefail
 
 export APPIMAGE_EXTRACT_AND_RUN=1
 export ARCH="$(uname -m)"

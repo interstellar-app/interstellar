@@ -390,6 +390,7 @@
   "settings_debug_clearFeedCache": "Clear feed cache",
   "settings_debug_clearTags": "Clear user tags",
   "settings_debug_clearOauth": "Clear Oauth identifiers",
+  "settings_debug_clearInstancesCache": "Clear federated instances cache",
   "settings_debug_clearImageCache": "Clear cached images",
   "settings_debug_log": "Log",
   "profiles": "Profiles",
