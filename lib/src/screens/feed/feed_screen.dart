@@ -992,23 +992,20 @@ class _FeedScreenBodyState extends State<FeedScreenBody>
                   final item = feedItem.post;
                   if (item == null) {
                     final comment = feedItem.comment!;
-                    return Padding(
-                      key: ValueKey(feedItem.key),
-                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                      child: PostComment(
-                        comment,
-                        (updated) => _pagingController.updateItem(
-                          feedItem,
-                          FeedItem.comment(updated),
-                        ),
-                        showChildren: false,
-                        userCanModerate: widget.userCanModerate,
-                        filterListWarnings: _filterListWarnings[feedItem.key],
-                        onClick: () => context.router.push(
-                          PostCommentRoute(
-                            postType: comment.postType,
-                            commentId: comment.id,
-                          ),
+                    return PostComment(
+                      comment,
+                      (updated) => _pagingController.updateItem(
+                        feedItem,
+                        FeedItem.comment(updated),
+                      ),
+                      showChildren: false,
+                      feedView: true,
+                      userCanModerate: widget.userCanModerate,
+                      filterListWarnings: _filterListWarnings[feedItem.key],
+                      onClick: () => context.router.push(
+                        PostCommentRoute(
+                          postType: comment.postType,
+                          commentId: comment.id,
                         ),
                       ),
                     );
