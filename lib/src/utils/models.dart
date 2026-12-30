@@ -25,9 +25,10 @@ String? mbinCalcNextPaginationPage(JsonMap pagination) {
       : '$nextCursor1\n$nextCursor2';
   if (nextPage != null) return nextPage;
 
-  return (pagination['currentPage']! as int) < (pagination['maxPage']! as int)
-      ? ((pagination['currentPage']! as int) + 1).toString()
-      : null;
+  final currentPage = pagination['currentPage'] as int?;
+  final maxPage = pagination['maxPage'] as int?;
+  if (currentPage == null || maxPage == null) return null;
+  return (currentPage < maxPage) ? (currentPage + 1).toString() : null;
 }
 
 ImageModel? mbinGetOptionalImage(JsonMap? json) {
