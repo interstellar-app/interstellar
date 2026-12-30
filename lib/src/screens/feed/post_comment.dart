@@ -30,6 +30,7 @@ class PostComment extends StatefulWidget {
     this.level = 0,
     this.showChildren = true,
     this.postLocked = false,
+    this.feedView = false,
     super.key,
   });
 
@@ -42,6 +43,7 @@ class PostComment extends StatefulWidget {
   final int level;
   final bool showChildren;
   final bool postLocked;
+  final bool feedView;
 
   @override
   State<PostComment> createState() => _PostCommentState();
@@ -105,6 +107,7 @@ class _PostCommentState extends State<PostComment> {
       createdAt: widget.comment.createdAt,
       editedAt: widget.comment.editedAt,
       fullImageSize: true,
+      feedView: widget.feedView,
       isLocked: widget.comment.isLocked,
       user: widget.comment.user,
       updateUser: (user) async =>
@@ -351,6 +354,8 @@ class _PostCommentState extends State<PostComment> {
               );
             }),
     );
+
+    if (widget.feedView) return contentItem;
 
     final menuWidget = IconButton(
       padding: EdgeInsets.zero,

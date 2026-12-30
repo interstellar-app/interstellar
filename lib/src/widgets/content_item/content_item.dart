@@ -268,9 +268,7 @@ class _ContentItemState extends State<ContentItem> {
   @override
   Widget build(BuildContext context) {
     final view = !widget.feedView
-        ? list()
-        : widget.contentTypeName == l(context).comment
-        ? card()
+        ? (widget.contentTypeName == l(context).comment ? card() : list())
         : switch (context.read<AppController>().profile.postMode) {
             PostMode.card => card(),
             PostMode.list => list(),
@@ -284,7 +282,7 @@ class _ContentItemState extends State<ContentItem> {
   Widget card() {
     return Card(
       color: widget.read ? Theme.of(context).cardColor.darken(3) : null,
-      margin: widget.contentTypeName == l(context).comment
+      margin: widget.contentTypeName == l(context).comment && !widget.feedView
           ? const EdgeInsets.symmetric(vertical: 4)
           : const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       clipBehavior: Clip.antiAlias,
