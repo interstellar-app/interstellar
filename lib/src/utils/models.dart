@@ -7,7 +7,24 @@ DateTime? optionalDateTime(String? value) =>
 List<String>? optionalStringList(Object? json) =>
     json == null ? null : (json as List<dynamic>).cast<String>();
 
+Map<String, String?> mbinParsePage(String? page) {
+  if (page?.contains('\n') ?? false) {
+    // Mbin combined/v2 route uses two different cursor values. Interstellar
+    // combines them into one string, separated by a newline.
+    final [currCursor1, currCursor2] = page!.split('\n');
+    return {'cursor': currCursor1, 'cursor2': currCursor2};
+  }
+  return {'p': page};
+}
+
 String? mbinCalcNextPaginationPage(JsonMap pagination) {
+  final nextCursor1 = pagination['nextCursor'] as String?;
+  final nextCursor2 = pagination['nextCursor2'] as String?;
+  final nextPage = nextCursor1 == null && nextCursor2 == null
+      ? null
+      : '$nextCursor1\n$nextCursor2';
+  if (nextPage != null) return nextPage;
+
   return (pagination['currentPage']! as int) < (pagination['maxPage']! as int)
       ? ((pagination['currentPage']! as int) + 1).toString()
       : null;

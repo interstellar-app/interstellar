@@ -56,19 +56,14 @@ class APIThreads {
       FeedSource.moderated => '/combined/v2/moderated',
       FeedSource.favorited => '/combined/v2/favourited',
       FeedSource.community => '/magazine/${sourceId!}/combined/v2',
-      // FeedSource.user => '/users/${sourceId!}/content',
+      FeedSource.user => '/users/${sourceId!}/content',
       _ => throw Exception('Unsupported Combined feed source'),
     };
-
-    // Mbin combined/v2 route uses two different cursor values. Interstellar
-    // combines them into one string, separated by a newline.
-    final [currCursor1, currCursor2] = (page ?? '\n').split('\n');
 
     final response = await client.get(
       path,
       queryParams: {
-        'cursor': currCursor1,
-        'cursor2': currCursor2,
+        ...mbinParsePage(page),
         'sort': mbinGetSort(sort)?.name,
         'time': mbinGetSortTime(sort),
         if (source == FeedSource.local) 'federation': 'local',
@@ -77,13 +72,7 @@ class APIThreads {
     );
     final json = response.bodyJson;
 
-    final paginationJson = json['pagination']! as JsonMap;
-    final nextCursor1 = paginationJson['nextCursor'] as String?;
-    final nextCursor2 = paginationJson['nextCursor2'] as String?;
-
-    final nextPage = nextCursor1 == null && nextCursor2 == null
-        ? null
-        : '$nextCursor1\n$nextCursor2';
+    final nextPage = mbinCalcNextPaginationPage(json['pagination']! as JsonMap);
 
     return FeedPage.fromMbinCombined(json, nextPage);
   }
@@ -114,7 +103,8 @@ class APIThreads {
           FeedSource.tag => '/tag/${sourceId!}/entries',
         };
         final query = {
-          'p': page,
+          // 'p': page,
+          ...mbinParsePage(page),
           if (source == FeedSource.tag) 'sortBy': mbinGetSort(sort)?.name,
           if (source != FeedSource.tag) 'sort': mbinGetSort(sort)?.name,
           'time': mbinGetSortTime(sort),
