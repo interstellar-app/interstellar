@@ -36,4 +36,4 @@ builders:
     defaults:
       options:
         # Update git ref to use latest source
-        sourcePrefix: https://raw.githubusercontent.com/milesj/emojibase/a5fc630a91ca42cddf3f4a66492965600fd3bce8/packages/data/en
+        sourcePrefix: https://raw.githubusercontent.com/milesj/emojibase/8527c935c8a4aaa87e6c2baaed0b34a2835e2822/packages/data/en
