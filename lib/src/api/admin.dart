@@ -59,7 +59,7 @@ class APIAdmin {
     switch (client.software) {
       case ServerSoftware.mbin:
         final path =
-            '/api/admin/users/applications/$id/${approve ? 'approve' : 'reject'}';
+            '/admin/users/applications/$id/${approve ? 'approve' : 'reject'}';
 
         final response = await client.post(path);
 
