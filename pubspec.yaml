@@ -3,18 +3,18 @@ name: interstellar
 # Prevent accidental publishing to pub.dev.
 publish_to: 'none'
 
-version: 0.12.0+27
+version: 0.12.1+28
 
 environment:
-  sdk: '>=3.13.0 <4.0.0'
-  flutter: 3.50.1
+  sdk: '>=3.14.0 <4.0.0'
+  flutter: 3.50.3
 
 dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  flutter_markdown_plus: ^1.0.12
+  flutter_markdown_plus: ^2.0.2
   http: ^1.6.0
   http_parser: ^4.1.2
   path: ^1.9.1
@@ -76,7 +76,6 @@ dependencies:
   unifiedpush_storage_interface: ^1.0.0
 
   material_ui: any
-  flutter_markdown: any
 dependency_overrides:
   flutter_web_auth_2_desktop_webview:
     git:
