@@ -411,5 +411,9 @@
     "reportStatus_pending": "Ausstehend",
     "rename": "Umbenennen",
     "replace": "Ersetzen",
-    "combined": "Kombiniert"
+    "combined": "Kombiniert",
+    "okay": "Okay",
+    "description": "Beschreibung",
+    "public": "Öffentlich",
+    "filter_personal": "Persönlich"
 }
