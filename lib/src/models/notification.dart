@@ -61,7 +61,10 @@ abstract class NotificationModel with _$NotificationModel {
 
     final user = subject == null
         ? null
-        : (subject['user'] ?? subject['sender'] ?? subject['bannedBy'])
+        : (subject['user'] ??
+                  subject['sender'] ??
+                  subject['bannedBy'] ??
+                  (subject.containsKey('userId') ? subject : null))
               as JsonMap?;
 
     return NotificationModel(
